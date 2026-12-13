@@ -11,6 +11,16 @@
 - [ ] Deploy /skills/ and coordinate root sitemap index, exact-path redirects and route ownership with RunLumi website
 - [ ] Validate installation of one selected skill in each supported agent before claiming compatibility
 
+## Registry v0.2 — Evidence and discovery
+
+- [x] Curated collections, category pages, shareable filters and exact hosted downloads.
+- [x] Browser-only shared-format validator and nomination helper.
+- [x] Source identities, version-matched review records, paired-trial schema and evidence pages.
+- [x] Five public calibration benchmark suites, 15 test cases; no recorded model runs yet.
+- [x] Generated-site link, canonical and source-hash regression tests added.
+- [ ] Confirm v0.2 CI and browser QA; verify deployment and contributor usability.
+- [ ] Obtain actual review/evaluation evidence before claiming effectiveness or compatibility.
+
 ## Phase 1 — Real feedback
 
 - Recruit 10 independent contributors and interview 10 actual skill users.

@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync,existsSync,statSync} from 'node:fs';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+test('static build has valid local links, canonical URLs, exact downloads and no fabricated results',()=>{
+ execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'pipe'});
+ const read=p=>readFileSync(join('dist',p),'utf8');
+ const catalog=JSON.parse(read('catalog.json'));
+ assert.equal(catalog.schemaVersion,2);
+ const sitemap=[...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+ assert.ok(sitemap.length>=18);
+ const origin='https://runlumi.app/skills/';
+ assert.equal(new Set(sitemap).size,sitemap.length);
+ function file(path){
+  const target=join('dist',path);
+  assert.ok(existsSync(target),'Missing target '+target);
+  return statSync(target).isDirectory()?join(target,'index.html'):target;
+ }
+ for(const url of sitemap){
+  assert.ok(url.startsWith(origin));
+  const html=readFileSync(file(url.slice(origin.length)),'utf8');
+  assert.ok(html.includes('rel="canonical" href="'+url+'"'));
+  for(const m of html.matchAll(/(?:href|src)="(\/skills\/[^"?#]*)"/g))file(m[1].slice('/skills/'.length));
+ }
+ for(const e of catalog.skills){
+  assert.ok(e.sourceKey);
+  if(e.source.type==='hosted'){
+   const download=readFileSync(file('download/'+e.slug+'/SKILL.txt'));
+   assert.equal('sha256:'+createHash('sha256').update(download).digest('hex'),e.sourceKey);
+  }
+  assert.equal(e.evidence.runCount,0);
+ }
+ assert.ok(read('404.html').includes('content="noindex"'));
+ assert.ok(read('index.html').includes('Search skills'));
+ assert.ok(read('submit/index.html').includes('Prepare nomination details'));
+ assert.ok(read('lint/index.html').includes('Nothing is uploaded or executed'));
+ assert.ok(!read('index.html').includes('Verified safe'));
+});

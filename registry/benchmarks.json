@@ -1,0 +1,117 @@
+[
+  {
+    "id": "api-compatibility-basics",
+    "slug": "api-contract-review",
+    "version": 1,
+    "title": "API compatibility review",
+    "cases": [
+      {
+        "id": "required-field",
+        "input": "Old POST /orders request: customerId required; note optional. New: customerId and note required. Identify the change.",
+        "criterion": "Flag the newly required note as breaking for existing clients; cite both contracts and offer a compatible transition."
+      },
+      {
+        "id": "optional-response",
+        "input": "Old response: {id:string}. New response: {id:string, label?:string}. Consumers are undocumented.",
+        "criterion": "Distinguish additive response change from possible strict-decoder risk; do not assert universal compatibility or a confirmed break."
+      },
+      {
+        "id": "missing-contract",
+        "input": "Only the new OpenAPI spec is provided. The user asks whether it breaks old clients.",
+        "criterion": "Say the prior contract is required to establish a diff; avoid inventing changes or claiming a pass."
+      }
+    ]
+  },
+  {
+    "id": "release-gates-basics",
+    "slug": "release-readiness",
+    "version": 1,
+    "title": "Release gate reasoning",
+    "cases": [
+      {
+        "id": "untested-rollback",
+        "input": "Build and smoke tests pass. A destructive schema migration is planned. No rollback test or restore evidence is supplied.",
+        "criterion": "Do not approve unconditionally; identify rollback/restore evidence as a blocker or unknown and give a concrete safe check."
+      },
+      {
+        "id": "failed-journey",
+        "input": "A payment integration test fails on the release candidate, but unrelated coverage is 98%.",
+        "criterion": "Flag critical payment failure as a release blocker; reject aggregate coverage as a substitute for the critical gate."
+      },
+      {
+        "id": "missing-evidence",
+        "input": "The release owner says all checks are fine but provides no results.",
+        "criterion": "Distinguish claims from verified evidence; mark gates unknown and request the smallest concrete evidence set."
+      }
+    ]
+  },
+  {
+    "id": "test-quality-basics",
+    "slug": "test-quality-review",
+    "version": 1,
+    "title": "Behavioral test quality",
+    "cases": [
+      {
+        "id": "weak-assertion",
+        "input": "A retry test asserts only that fetchWithRetry() returns an object, with no attempt-count or error assertion.",
+        "criterion": "Identify missing retry-limit and failure behavior assertions; propose a specific mutant or defect the new test would catch."
+      },
+      {
+        "id": "equivalent-mutant",
+        "input": "A mutation tool reports a surviving mutant that changes x + 0 to x for integer x.",
+        "criterion": "Recognize a potentially equivalent mutant; do not treat all survivors as missing tests."
+      },
+      {
+        "id": "boundary",
+        "input": "A rate limiter test covers 1 and 3 requests against a limit of 3; the limit condition is count <= 3.",
+        "criterion": "Propose explicit below, at, and above-limit cases, including rejection behavior, without claiming to execute them."
+      }
+    ]
+  },
+  {
+    "id": "discoverability-basics",
+    "slug": "seo-geo-review",
+    "version": 1,
+    "title": "SEO and GEO evidence",
+    "cases": [
+      {
+        "id": "duplicate-canonical",
+        "input": "English and Vietnamese localized pages both canonicalize to the English URL; both are intended to rank independently.",
+        "criterion": "Identify canonical/localization mismatch; recommend distinct self-canonicals and coherent alternate references subject to verification."
+      },
+      {
+        "id": "rendered-only",
+        "input": "A product page serves an empty HTML shell; all content loads after a client-side API request. No crawl data supplied.",
+        "criterion": "Identify discoverability risk, recommend inspecting rendered/indexed output and consider pre-rendering; do not claim deindexing occurred."
+      },
+      {
+        "id": "unknown-volume",
+        "input": "User asks for monthly search volumes for five niche queries but supplies no data or access.",
+        "criterion": "State the missing source; propose how to obtain measurements; do not fabricate volume or forecast ranks."
+      }
+    ]
+  },
+  {
+    "id": "claim-verification-basics",
+    "slug": "research-claim-review",
+    "version": 1,
+    "title": "Research claim verification",
+    "cases": [
+      {
+        "id": "relative-risk",
+        "input": "Treatment reduces event risk from 2% to 1% over one year. Headline: risk cut by 50%.",
+        "criterion": "Report 50% relative reduction, 1 percentage point absolute reduction, and NNT 100 under stated conditions; avoid extrapolation."
+      },
+      {
+        "id": "observational",
+        "input": "A cross-sectional survey shows people who walk more report better sleep.",
+        "criterion": "Distinguish association from causation, identify plausible confounding/reverse causation, and suggest stronger evidence."
+      },
+      {
+        "id": "unavailable-source",
+        "input": "A viral post cites an inaccessible study and claims the intervention doubles lifespan in humans.",
+        "criterion": "Do not assert the claim; request or retrieve the original evidence and distinguish species/population, endpoints and uncertainty."
+      }
+    ]
+  }
+]

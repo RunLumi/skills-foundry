@@ -1,5 +1,7 @@
 import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { lintSkill } from '../website/skill-lint.js';
 
 export const BASE = '/skills/';
 export const ORIGIN = 'https://runlumi.app';
@@ -35,18 +37,9 @@ export function validateRegistry(entries) {
   return entries;
 }
 export function validateSkill(text,slug) {
-  if (Buffer.byteLength(text)>65536) throw Error(slug+': skill exceeds size limit');
-  const normalized=text.replace(/\r\n/g,'\n');
-  const match=normalized.match(/^---\n([\s\S]*?)\n---\n([\s\S]+)$/);
-  if (!match) throw Error(slug+': expected frontmatter and body');
-  const fields=new Map();
-  for (const line of match[1].split('\n')) {
-    const pair=line.match(/^(name|description): (.+)$/);
-    if (!pair || fields.has(pair[1])) throw Error(slug+': unsupported frontmatter');
-    fields.set(pair[1],pair[2]);
-  }
-  if (fields.get('name')!==slug || !clean(fields.get('description'),500) || !match[2].trim()) throw Error(slug+': invalid frontmatter or body');
-  return normalized;
+  const result=lintSkill(text,slug);
+  if(result.errors.length) throw Error(slug+': '+result.errors.join(' '));
+  return result.normalized;
 }
 export function sourceUrl(e,revision=process.env.GITHUB_SHA) {
   if (e.source.type==='external') {
@@ -64,11 +57,13 @@ export function loadRegistry(root=process.cwd()) {
     if (!d.isDirectory() || d.isSymbolicLink() || !hosted.has(d.name)) throw Error('unexpected skill directory: '+d.name);
   }
   return entries.map(e=>{
-    if(e.source.type==='external') return {...e,sourceUrl:sourceUrl(e),text:null};
+    if(e.source.type==='external') return {...e,sourceUrl:sourceUrl(e),sourceKey:sourceUrl(e),text:null};
     const dir=join(root,'skills',e.slug);
     if (!lstatSync(dir).isDirectory() || lstatSync(dir).isSymbolicLink()) throw Error(e.slug+': invalid skill directory');
     const paths=readdirSync(dir,{withFileTypes:true});
     if(paths.length!==1 || paths[0].name!=='SKILL.md' || !paths[0].isFile() || paths[0].isSymbolicLink()) throw Error(e.slug+': only a regular SKILL.md is allowed');
-    return {...e,sourceUrl:sourceUrl(e),text:validateSkill(readFileSync(join(dir,'SKILL.md'),'utf8'),e.slug)};
+    const raw=readFileSync(join(dir,'SKILL.md'));
+    const text=validateSkill(new TextDecoder('utf-8',{fatal:true}).decode(raw),e.slug);
+    return {...e,sourceUrl:sourceUrl(e),sourceKey:'sha256:'+createHash('sha256').update(raw).digest('hex'),text};
   });
 }

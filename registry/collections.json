@@ -1,0 +1,21 @@
+[
+  {
+    "slug": "ship-reliable-software",
+    "title": "Ship reliable software",
+    "description": "Review API compatibility, test quality and release readiness before shipping.",
+    "skills": [
+      "api-contract-review",
+      "test-quality-review",
+      "release-readiness"
+    ]
+  },
+  {
+    "slug": "evidence-first-research",
+    "title": "Research with evidence",
+    "description": "Trace claims to sources and distinguish observed facts from search assumptions.",
+    "skills": [
+      "research-claim-review",
+      "seo-geo-review"
+    ]
+  }
+]

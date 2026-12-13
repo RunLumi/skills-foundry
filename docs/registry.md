@@ -1,4 +1,4 @@
-# Registry schema (v0.1)
+# Registry schema (v0.2)
 
 registry/skills.json is the canonical list. Each entry has:
 
@@ -10,10 +10,12 @@ registry/skills.json is the canonical list. Each entry has:
 - license: SPDX identifier or declared license expression (manual verification required).
 - permissions: array of declared capability strings. These are declarations, not runtime enforcement.
 - source: {"type":"hosted"} for skills/<slug>/SKILL.md; or {"type":"external","repository":"owner/repo","revision":"40-character lowercase commit SHA","path":"relative/skill/directory"}.
-- review: "unreviewed" in v0.1. Other statuses intentionally unsupported until an evidence schema and review workflow exist.
+- review: always "unreviewed" in the submission metadata. Current review status is derived separately from version-matched evidence records; submitters cannot self-award status.
 
 Hosted SKILL.md must have frontmatter with matching name and a one-line description. The v0.1 validator accepts a deliberately restricted plain-text YAML subset, not arbitrary YAML. Hosted skills may contain only SKILL.md in v0.1; no scripts, binary assets or symlinks. This is a registry policy, not a limitation of the Agent Skills standard.
 
 External entries are metadata-only nominations after maintainer review. The catalog constructs links from validated GitHub owner/repository/path components and an immutable commit. It does not fetch or validate upstream contents. Check the upstream revision, license, and permissions manually before inclusion.
 
-Catalog JSON is generated at /skills/catalog.json. It is metadata, not a security certification. The website uses source links pinned to the build commit when GITHUB_SHA is available; local builds link to main.
+Catalog JSON v2 is generated at /skills/catalog.json, including sourceKey and evidence counts. Hosted sourceKey is SHA-256 of the exact raw SKILL.md bytes; external sourceKey is its pinned GitHub source URL. The website offers an exact hosted text download and uses source links pinned to GITHUB_SHA when available. Local builds link to main. The example installer may resolve a mutable branch and is not proof of installing the exact catalog revision.
+
+registry/collections.json defines editorial collections; registry/benchmarks.json defines public calibration suites; registry/evidence.json stores review and paired trial records. See docs/evaluation.md. No submission metadata is trusted as a review or evaluation.

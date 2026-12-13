@@ -6,10 +6,13 @@ A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at th
 
 ## What is here
 
-- A searchable, static catalog with individual, canonical skill pages.
+- A searchable, static catalog with shareable filters, category pages, curated collections and canonical skill pages.
 - Open submissions: contribute a new skill via a PR or nominate an existing GitHub skill via an issue.
 - Agent Skills-compatible folders. No proprietary installer or runtime.
-- Explicit provenance, declared permissions, and honest review status. No invented ratings or benchmarks.
+- Exact source identities, downloadable hosted skill files, declared permissions, and version-specific review/evaluation records.
+- Local SKILL.md validator and nomination preparation helper: no accounts, no uploads.
+- Five public calibration benchmark suites (15 cases), paired trial schema and evidence pages. No measured effectiveness claims yet.
+- Machine-readable catalog, benchmark definitions and llms.txt for straightforward discovery.
 - A dependency-free build, tests, and Cloudflare Workers static-assets deployment configuration.
 
 ## Quick start
@@ -17,6 +20,7 @@ A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at th
 Requires Node.js 22 or later.
 
 ```sh
+npm run validate
 npm test
 npm run build
 npm run preview

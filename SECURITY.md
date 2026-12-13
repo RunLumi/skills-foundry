@@ -12,3 +12,5 @@ Skills are potentially executable instructions, not trusted data. A published sk
 - Report malicious skills via a GitHub issue without including sensitive payloads. For exploitable security vulnerabilities, use private vulnerability reporting if enabled or contact maintainers privately.
 
 Future evaluation runners must use isolated ephemeral environments, no secrets, denied outbound network by default, fixed budgets and timeouts, explicit tool permissions, synthetic fixtures, and sanitization of output. Never execute submissions in the website or catalog CI.
+
+The local validator and submission helper do not send entered text to a server. The copy/search-share controls require a deliberate user action; never enter secrets. The hosted download is exact source text, not an executed or security-certified artifact. A source identity matches bytes, not intent or safety. The evidence schema is structurally checked, but the authenticity of reviewer identity, transcripts and methodology still requires human review.
