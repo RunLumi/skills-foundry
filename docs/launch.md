@@ -1,27 +1,20 @@
-# Launch gate and distribution experiment
+# Launch and first-use gate
+
+The canonical execution plan is [execution-plan.md](execution-plan.md); [measurement.md](measurement.md) defines the pilot and retention metrics. Do not use launch as an excuse to add features. The existing green baseline can be reviewed and released independently of unverified proposed changes.
 
 ## Engineering gate
 
-1. Merge only after maintainer review and green validation, unit, site and browser checks. Check workflow changes and the pinned test-only browser package. No deployment credentials in PR CI.
-2. Review the home, catalog, collection, skill, comparison, verifier, creator and evaluation pages with human eyes on mobile and desktop. Test keyboard-only navigation and a screen reader; smoke tests do not certify WCAG compliance.
-3. Confirm the /skills route ownership, deploy approved revision with GITHUB_SHA set, inspect exact path redirect, content types, CSP, canonical URLs, sitemap and 404 behavior. Verify a skill download and archive manifest against SHA-256 after deployment. Confirm no alternate deployment host is indexed.
-4. Verify branch protection, issue submission and private reporting, and a real installation workflow in at least one agent using a harmless local example. Record the agent/version and source identity, without declaring universal compatibility.
+1. Maintainer reviews exact PR head, workflow permissions and pinned dependencies, then merges only with green validation, tests, build and browser checks.
+2. Verify clean checkout, standalone CLI download/source, copy or documented unsupported symlink layout, scan/init/check, changed companion file detection and trusted-base comparison. Record exact versions and limitations. Test actual harmless skill activation before claiming compatibility.
+3. Review primary pages with human eyes on mobile and desktop; check keyboard and screen reader. Automated browser tests are not a WCAG certification.
+4. Authorized Cloudflare owner confirms /skills/ route ownership, deploys approved revision with GITHUB_SHA, runs docs/deployment.md read-only verification, verifies asset hashes, exact path, CSP, canonical/sitemap/404 and no alternate indexed hostname. GitHub-only pilots can start before website deployment; do not call the website live until verified.
+5. Verify branch protection, issue submission and private reporting. Do not expose deployment credentials to PR CI.
 
-## First seven days
+## First seven days after usable release
 
-- Day 1: deploy and manually exercise one complete discover → inspect → download journey and one create → draft PR journey. Fix the first usability blocker.
-- Days 2–3: invite 10 external maintainers/developers with relevant real workflows to try one skill or nominate their own. Do not spam communities or claim benchmark results.
-- Days 4–5: ask independent participants to run matched public benchmark cases and provide sanitized evidence; record failures, including negative results.
-- Days 6–7: ship fixes addressing observed friction, publish a factual changelog, and review adoption evidence.
+- Day 1: authorized self-dogfood, one complete real developer workflow and one harmless deliberate drift test. Fix the first blocker.
+- Days 2–3: observe one authorized foundry repo integration, and invite relevant independent maintainers with permission. Record actual substitute, time and finding; internal usage is separate.
+- Days 4–5: observe external first-use journeys and reproduce any issues. Run a genuine paired evaluation if a suitable task, evaluator and model authorization are available.
+- Days 6–7: release targeted fixes, publish factual case study only with participant permission, check early retention and update progress.
 
-## Measurement
-
-Primary: unique external contributors who submit a usable skill, review or evaluation. Track verified installs only when a reliable installer supplies them; download or copy clicks are intent, not installs. Use aggregate, privacy-preserving traffic measurements if available. Do not introduce fingerprinting, account requirements or tracking of entered skill content. Target at least 3 external substantive contributions and 5 observed first-use journeys in the first week after launch. These are hypotheses, not forecasts.
-
-Stop expanding catalog features if external users cannot complete the first-use journey or no one contributes after 20 targeted invitations; interview those users and fix the bottleneck. A public benchmark definition is not measured evidence. No automatic skill execution or paid infrastructure until demonstrated demand and sandbox safety justify it.
-
-For the first evidence pilot, use docs/offline-evaluation.md: one skill, three public cases, three repeats (18 independent model sessions), and a separate grader. Collect genuine outputs including failures before proposing effectiveness claims. The kit performs no model calls and cannot substitute for external feedback.
-
-## SkillGuard pilot
-
-Invite 5 developers with existing project skills from any source. Ask them to run scan, inspect and commit a baseline, then introduce a harmless intentional skill or companion-file change and observe the CI failure. Measure successful first-use journeys, time to integrate, unexpected paths or false positives, and whether they keep the check enabled after a week. Target 3 retained independent repository integrations before adding more roots or a package distribution channel. Do not count downloads as adoption. Avoid sending outreach without the owner's approval.
+Day-14 and day-30 targets and stop conditions: see strategy.md. Do not start the adoption clock while release access is blocked. Never equate download, star or test result with a retained independent repository. No automatic execution or paid infrastructure.
