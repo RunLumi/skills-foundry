@@ -53,6 +53,11 @@ test('static build has valid local links, canonical URLs, exact downloads and no
   for(const item of manifest.skills)assert.equal(item.sourceKey,catalog.skills.find(e=>e.slug===item.slug).sourceKey);
   if(manifest.skills.some(s=>s.includedPath))assert.ok(existsSync('dist/collections/'+c.slug+'/skills.zip'));
  }
+ const guard=JSON.parse(read('guard/manifest.json'));
+ const guardBytes=readFileSync('dist/guard/skillguard.mjs.txt');
+ assert.deepEqual(guardBytes,readFileSync('tools/skillguard.mjs'));
+ assert.equal(guard.sha256,createHash('sha256').update(guardBytes).digest('hex'));
+ assert.ok(read('guard/index.html').includes('node skillguard.mjs check'));
  assert.ok(read('agent-guide/index.html').includes('Discover → inspect → retrieve → approve'));
  assert.ok(read('index.html').includes('evidence-filter'));
  assert.ok(read('compare/index.html').includes('compare-root'));

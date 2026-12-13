@@ -21,3 +21,7 @@ Update ROADMAP.md with actual completed work and remaining blockers. Record test
 ## Stop conditions
 
 Launch an honest small catalog; seek independent contributors and installs before expanding. No automatic publishing of unreviewed submissions. No live evaluation execution until sandbox isolation, network controls, resource limits, abuse handling and budget caps have been validated.
+
+## Developer workflow
+
+SkillGuard must remain usable without the Lumi registry or a backend. Keep its standalone CLI dependency-free, offline and read-only except explicit exclusive lock creation. Never silently accept drift or automatically overwrite a reviewed baseline. Test changes to companion files, symlinks, malformed locks, root additions/deletions and the trusted-base CI path. Do not claim complete skill discovery or safety certification.

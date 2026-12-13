@@ -66,8 +66,17 @@
 - [x] Offline repeated-pair preparation, randomized condition/order and exact source fingerprints.
 - [x] Condition-masked grading packet, complete grades, audit fingerprint and validated local evidence draft.
 - [x] Local-only transcripts, stale/tampered-input regression tests, no model calls or publication.
-- [ ] Confirm v0.7 CI, authorized merge/deploy, and one independent evaluation with sanitized evidence.
+- [x] v0.7 validation and browser CI passed (80a2522b, run 49140040163).
+- [ ] Authorized merge/deploy and independent evaluation.
 - [ ] Do not expand catalog or runtime infrastructure before external adoption and evidence.
+
+## Registry v0.8 — SkillGuard developer workflow
+
+- [x] Standalone, zero-dependency offline inventory, lock and drift detection for common project-level skill folders and all companion files.
+- [x] Trusted baseline mode, structured diff, fail-closed path and size validation, local-only behavior.
+- [x] Download page and artifact SHA-256 manifest, CI integration guide, regression and CLI tests.
+- [ ] Confirm v0.8 CI, maintainer review, and pilot SkillGuard in real independent repositories. Do not claim agent loading coverage or security certification.
+- [ ] Deploy and measure repeat use of check in CI; do not expand speculative features without feedback.
 
 ## Phase 1 — Real feedback
 

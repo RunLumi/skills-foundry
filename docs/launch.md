@@ -21,3 +21,7 @@ Primary: unique external contributors who submit a usable skill, review or evalu
 Stop expanding catalog features if external users cannot complete the first-use journey or no one contributes after 20 targeted invitations; interview those users and fix the bottleneck. A public benchmark definition is not measured evidence. No automatic skill execution or paid infrastructure until demonstrated demand and sandbox safety justify it.
 
 For the first evidence pilot, use docs/offline-evaluation.md: one skill, three public cases, three repeats (18 independent model sessions), and a separate grader. Collect genuine outputs including failures before proposing effectiveness claims. The kit performs no model calls and cannot substitute for external feedback.
+
+## SkillGuard pilot
+
+Invite 5 developers with existing project skills from any source. Ask them to run scan, inspect and commit a baseline, then introduce a harmless intentional skill or companion-file change and observe the CI failure. Measure successful first-use journeys, time to integrate, unexpected paths or false positives, and whether they keep the check enabled after a week. Target 3 retained independent repository integrations before adding more roots or a package distribution channel. Do not count downloads as adoption. Avoid sending outreach without the owner's approval.

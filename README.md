@@ -6,6 +6,7 @@ A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at th
 
 ## What is here
 
+- **SkillGuard:** standalone offline CLI to inventory project agent skills, lock exact file bytes and detect drift in CI (any skill source).
 - A searchable, static catalog with shareable filters, category pages, curated collections and canonical skill pages.
 - Open submissions: contribute a new skill via a PR or nominate an existing GitHub skill via an issue.
 - Agent Skills-compatible folders. No proprietary installer or runtime.
@@ -65,3 +66,7 @@ See [Agent integration](docs/agent-integration.md) and [deployment](docs/deploym
 ## Contribute real evidence
 
 See [offline evaluation kit](docs/offline-evaluation.md). Run `npm run eval:kit -- list` to choose a public suite. The kit prepares experiments but never executes models or fabricates results.
+
+## Protect skills in any repository
+
+Inspect and copy [tools/skillguard.mjs](tools/skillguard.mjs) outside the project's skill roots. Run `node tools/skillguard.mjs scan`, `node tools/skillguard.mjs init`, and `node tools/skillguard.mjs check` from the project root. See [SkillGuard](docs/skillguard.md) for scope, trusted-base CI integration and intentional updates. This is integrity checking, not a security verdict.
