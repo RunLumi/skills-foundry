@@ -1,0 +1,46 @@
+name: Submit or nominate a skill
+description: Propose an open-source Agent Skill for the Lumi registry.
+title: "[Skill]: "
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Public GitHub repository URL
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Exact commit SHA
+      description: Provide an immutable 40-character revision.
+    validations:
+      required: true
+  - type: input
+    id: path
+    attributes:
+      label: Path to skill directory (use . for repository root)
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License and author
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What problem does this solve?
+      description: Include examples, intended agents, permissions, limitations, and evaluation evidence if available.
+    validations:
+      required: true
+  - type: checkboxes
+    id: declaration
+    attributes:
+      label: Submission declarations
+      options:
+        - label: I have not included credentials or private data.
+          required: true
+        - label: I understand publication is moderated and does not imply a security endorsement.
+          required: true

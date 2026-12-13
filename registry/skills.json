@@ -1,0 +1,77 @@
+[
+  {
+    "slug": "api-contract-review",
+    "name": "API Contract Review",
+    "description": "Identify potentially breaking API changes and produce an evidence-backed compatibility review.",
+    "category": "engineering",
+    "author": "RunLumi",
+    "license": "MIT",
+    "permissions": [
+      "Read supplied specifications"
+    ],
+    "source": {
+      "type": "hosted"
+    },
+    "review": "unreviewed"
+  },
+  {
+    "slug": "release-readiness",
+    "name": "Release Readiness",
+    "description": "Review a release against explicit quality gates and report evidence, risks and rollback readiness.",
+    "category": "engineering",
+    "author": "RunLumi",
+    "license": "MIT",
+    "permissions": [
+      "Read repository and supplied release evidence"
+    ],
+    "source": {
+      "type": "hosted"
+    },
+    "review": "unreviewed"
+  },
+  {
+    "slug": "test-quality-review",
+    "name": "Test Quality Review",
+    "description": "Find weak tests, missing behavioral coverage and actionable mutation-testing opportunities.",
+    "category": "engineering",
+    "author": "RunLumi",
+    "license": "MIT",
+    "permissions": [
+      "Read repository and test reports"
+    ],
+    "source": {
+      "type": "hosted"
+    },
+    "review": "unreviewed"
+  },
+  {
+    "slug": "seo-geo-review",
+    "name": "SEO and GEO Review",
+    "description": "Audit discoverability, indexability and source credibility without promising search rankings.",
+    "category": "growth",
+    "author": "RunLumi",
+    "license": "MIT",
+    "permissions": [
+      "Read supplied pages and public site evidence"
+    ],
+    "source": {
+      "type": "hosted"
+    },
+    "review": "unreviewed"
+  },
+  {
+    "slug": "research-claim-review",
+    "name": "Research Claim Review",
+    "description": "Trace important claims to evidence and separate facts, inference, and uncertainty.",
+    "category": "research",
+    "author": "RunLumi",
+    "license": "MIT",
+    "permissions": [
+      "Read supplied documents and public sources"
+    ],
+    "source": {
+      "type": "hosted"
+    },
+    "review": "unreviewed"
+  }
+]

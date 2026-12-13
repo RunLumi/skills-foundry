@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadRegistry,validateRegistry,validateSkill,sourceUrl,escapeHtml} from '../scripts/registry.mjs';
+const entry={slug:'example',name:'Example',description:'Test',author:'Test',license:'MIT',category:'engineering',permissions:[],source:{type:'hosted'},review:'unreviewed'};
+test('actual registry loads with unique slugs',()=>{const e=loadRegistry();assert.ok(e.length>=5);assert.equal(new Set(e.map(x=>x.slug)).size,e.length);});
+test('invalid slug and duplicate rejected',()=>{assert.throws(()=>validateRegistry([{...entry,slug:'../escape'}]));assert.throws(()=>validateRegistry([entry,entry]));});
+test('invented review claims rejected',()=>assert.throws(()=>validateRegistry([{...entry,review:'verified'}])));
+test('external source requires pinned revision and safe path',()=>{const s={type:'external',repository:'owner/repo',revision:'a'.repeat(40),path:'skills/example'};assert.doesNotThrow(()=>validateRegistry([{...entry,source:s}]));assert.throws(()=>validateRegistry([{...entry,source:{...s,path:'../private'}}]));assert.throws(()=>validateRegistry([{...entry,source:{...s,revision:'main'}}]));assert.throws(()=>validateRegistry([{...entry,source:{...s,repository:'evil.com/repo/extra'}}]));assert.match(sourceUrl({...entry,source:s}),/\/blob\/a{40}\/skills\/example\/SKILL.md$/);});
+test('frontmatter checked',()=>{assert.doesNotThrow(()=>validateSkill('---\nname: example\ndescription: Task\n---\n\nBody','example'));assert.throws(()=>validateSkill('---\nname: other\ndescription: Task\n---\nBody','example'));});
+test('escape untrusted HTML',()=>assert.equal(escapeHtml('<script>"&</script>'),'&lt;script&gt;&quot;&amp;&lt;/script&gt;'));
+test('hosted source uses immutable build revision if available',()=>assert.match(sourceUrl(entry,'b'.repeat(40)),/\/blob\/b{40}\//));

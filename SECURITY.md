@@ -1,0 +1,14 @@
+# Security and trust
+
+Skills are potentially executable instructions, not trusted data. A published skill can still cause harmful behavior. Inspect its exact source revision and use least privilege before installing it.
+
+- Catalog builds read local Markdown and JSON as data; never execute skill contents or load untrusted remote resources.
+- Escape rendered text and validate URL construction. No raw HTML/Markdown execution from skills.
+- Never run untrusted submissions using pull_request_target, repository secrets, write tokens, self-hosted privileged runners, or production credentials.
+- PR CI uses read-only permissions and disposable hosted runners. A PR can modify its own build code; it must not have privileged credentials. Require maintainer review for build/workflow changes.
+- Do not automatically fetch arbitrary submitted URLs or follow redirects. External entries point to pinned GitHub commits; maintainers check provenance manually.
+- Do not allow credentials, personal data, or proprietary customer data in skill contents or reports.
+- Review changes after a previously reviewed version. A review applies to a specific immutable revision, not a mutable branch.
+- Report malicious skills via a GitHub issue without including sensitive payloads. For exploitable security vulnerabilities, use private vulnerability reporting if enabled or contact maintainers privately.
+
+Future evaluation runners must use isolated ephemeral environments, no secrets, denied outbound network by default, fixed budgets and timeouts, explicit tool permissions, synthetic fixtures, and sanitization of output. Never execute submissions in the website or catalog CI.
