@@ -23,3 +23,5 @@ registry/collections.json defines editorial collections; registry/benchmarks.jso
 The generated benchmarks.json includes benchmarkKey, a SHA-256 fingerprint of the suite identity and cases. Recorded evaluations match both its version and its fingerprint.
 
 Hosted metadata uses exact fields (unknown fields are rejected), and the registry description must match the hosted SKILL.md description. The browser studio generates both from one input and validates the same restricted YAML format. Only explicit MIT-licensed hosted contributions are supported by the studio; external entries retain their declared upstream license.
+
+Each editorial collection publishes a manifest.json and, if it includes hosted entries, a deterministic skills.zip. The archive contains MIT license, manifest, instructions and exact hosted SKILL.md bytes; external entries are references only. A manifest is a snapshot, not a signed attestation or auto-installer. The browser verifier compares a local file against a user-supplied SHA-256 without network access; it establishes byte identity, not safety.

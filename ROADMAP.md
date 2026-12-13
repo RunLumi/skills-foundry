@@ -28,8 +28,17 @@
 - [x] Version-matched public evaluation packets and manual paired-evidence recorder (no execution or uploads).
 - [x] Strict hosted metadata validation; description must match source; reject ambiguous YAML scalars.
 - [x] Unit and generated-site tests for submission/evidence drafts and packet provenance.
-- [ ] Verify v0.3 CI and browser interactions; publish live only after deployment validation.
+- [x] v0.3 GitHub CI passed at 7e86c876 (run 49138339602).
+- [ ] Publish live only after deployment validation.
 - [ ] Recruit actual evaluators and contributors. Record genuine results separately from public fixtures and unit tests.
+
+## Registry v0.4 — Portable skills and launch quality
+
+- [x] Deterministic collection ZIPs and manifests, exact hosted source bytes, explicit external references and license.
+- [x] Local file fingerprint verification and descriptive side-by-side comparison; no efficacy rankings.
+- [x] Browser smoke suite configured for core interactions, downloads, CSP, mobile/desktop overflow and no external requests.
+- [x] Launch checklist and seven-day contributor experiment documented.
+- [ ] Verify v0.4 unit and browser CI; perform human visual and keyboard QA, deployment, and external feedback.
 
 ## Phase 1 — Real feedback
 

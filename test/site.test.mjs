@@ -42,6 +42,14 @@ test('static build has valid local links, canonical URLs, exact downloads and no
   assert.equal(packet.benchmark.benchmarkKey,benchmarkKey(b));
   assert.ok(read('benchmarks/'+b.id+'/evaluate/index.html').includes('data-packet='));
  }
+ for(const c of catalog.collections){
+  const manifest=JSON.parse(read('collections/'+c.slug+'/manifest.json'));
+  assert.deepEqual(manifest.skills.map(s=>s.slug),c.skills);
+  for(const item of manifest.skills)assert.equal(item.sourceKey,catalog.skills.find(e=>e.slug===item.slug).sourceKey);
+  if(manifest.skills.some(s=>s.includedPath))assert.ok(existsSync('dist/collections/'+c.slug+'/skills.zip'));
+ }
+ assert.ok(read('compare/index.html').includes('compare-root'));
+ assert.ok(read('verify/index.html').includes('verify-file'));
  assert.ok(read('create/index.html').includes('Prepare files'));
  assert.ok(read('404.html').includes('content="noindex"'));
  assert.ok(read('index.html').includes('Search skills'));

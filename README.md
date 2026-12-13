@@ -14,7 +14,8 @@ A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at th
 - Downloadable, version-matched evaluation task packets and reviewable evidence drafts.
 - Five public calibration benchmark suites (15 cases), paired trial schema and evidence pages. No measured effectiveness claims yet.
 - Machine-readable catalog, benchmark definitions and llms.txt for straightforward discovery.
-- A dependency-free build, tests, and Cloudflare Workers static-assets deployment configuration.
+- Portable collection ZIPs and manifests with exact hosted bytes, local SHA-256 file verification, and side-by-side skill comparison.
+- A dependency-free production build, Node tests, optional Playwright browser checks, and Cloudflare Workers static-assets deployment configuration.
 
 ## Quick start
 
@@ -49,3 +50,7 @@ See [ROADMAP.md](ROADMAP.md) and [docs/evaluation.md](docs/evaluation.md). Our g
 ## License
 
 Repository code and first-party skills: MIT. External skills retain their own licenses.
+
+## Browser QA
+
+Run `npm install --no-save --ignore-scripts --package-lock=false playwright@1.65.0`, `npx playwright install chromium`, then `node scripts/browser-check.mjs`. GitHub CI runs the same smoke checks with Chromium dependencies installed. The driver is test-only; the site has no runtime dependency. See [launch checklist](docs/launch.md).
