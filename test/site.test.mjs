@@ -4,6 +4,8 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync,existsSync,statSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {loadRegistry} from '../scripts/registry.mjs';
+import {loadEvidence,evidenceFor} from '../scripts/evidence.mjs';
 test('static build has valid local links, canonical URLs, exact downloads and no fabricated results',()=>{
  execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'pipe'});
  const read=p=>readFileSync(join('dist',p),'utf8');
@@ -30,7 +32,7 @@ test('static build has valid local links, canonical URLs, exact downloads and no
    const download=readFileSync(file('download/'+e.slug+'/SKILL.txt'));
    assert.equal('sha256:'+createHash('sha256').update(download).digest('hex'),e.sourceKey);
   }
-  assert.equal(e.evidence.runCount,0);
+  const entries=loadRegistry();const {benchmarks,data}=loadEvidence(entries);const expected=evidenceFor(entries.find(x=>x.slug===e.slug),benchmarks,data);assert.equal(e.evidence.runCount,expected.runs.length);assert.equal(e.evidence.reviewCount,expected.reviews.length);
  }
  assert.ok(read('404.html').includes('content="noindex"'));
  assert.ok(read('index.html').includes('Search skills'));

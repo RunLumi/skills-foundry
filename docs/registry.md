@@ -19,3 +19,5 @@ External entries are metadata-only nominations after maintainer review. The cata
 Catalog JSON v2 is generated at /skills/catalog.json, including sourceKey and evidence counts. Hosted sourceKey is SHA-256 of the exact raw SKILL.md bytes; external sourceKey is its pinned GitHub source URL. The website offers an exact hosted text download and uses source links pinned to GITHUB_SHA when available. Local builds link to main. The example installer may resolve a mutable branch and is not proof of installing the exact catalog revision.
 
 registry/collections.json defines editorial collections; registry/benchmarks.json defines public calibration suites; registry/evidence.json stores review and paired trial records. See docs/evaluation.md. No submission metadata is trusted as a review or evaluation.
+
+The generated benchmarks.json includes benchmarkKey, a SHA-256 fingerprint of the suite identity and cases. Recorded evaluations match both its version and its fingerprint.

@@ -1,5 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+export function benchmarkKey(b){return 'sha256:'+createHash('sha256').update(JSON.stringify([b.id,b.slug,b.version,b.title,b.cases.map(c=>[c.id,c.input,c.criterion])])).digest('hex');}
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const text=(x,max=500)=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x);
 const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!Number.isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -43,10 +45,11 @@ export function validateEvidence(data,entries,benchmarks){
     check(text(r.model,200)&&text(r.protocol,2000)&&text(r.configuration,1000),'Model, configuration and protocol required');
     const b=byBenchmark.get(r.benchmarkId);
     check(b&&b.slug===r.slug&&Number.isSafeInteger(r.benchmarkVersion)&&r.benchmarkVersion>0&&r.benchmarkVersion<=b.version,'Invalid benchmark reference');
+    check(typeof r.benchmarkKey==='string'&&/^sha256:[a-f0-9]{64}$/.test(r.benchmarkKey),'Benchmark fingerprint required');
     check(Array.isArray(r.trials)&&r.trials.length>0&&r.trials.length<=10000,'Invalid trials');
     for(const t of r.trials)check(t&&slug.test(t.caseId??'')&&Number.isSafeInteger(t.repeat)&&t.repeat>0&&typeof t.baseline==='boolean'&&typeof t.withSkill==='boolean'&&text(t.rationale,2000),'Invalid trial');
     unique(r.trials,t=>t.caseId+':'+t.repeat,'paired trial');
-    if(r.benchmarkVersion===b.version){
+    if(r.benchmarkVersion===b.version&&r.benchmarkKey===benchmarkKey(b)){
       const ids=new Set(b.cases.map(c=>c.id));
       check(r.trials.every(t=>ids.has(t.caseId))&&b.cases.every(c=>r.trials.some(t=>t.caseId===c.id)),'Run must cover all current public cases');
       const counts=b.cases.map(c=>r.trials.filter(t=>t.caseId===c.id).length);
@@ -58,7 +61,7 @@ export function validateEvidence(data,entries,benchmarks){
 }
 export function evidenceFor(entry,benchmarks,data){
   const reviews=data.reviews.filter(r=>r.slug===entry.slug&&r.sourceKey===entry.sourceKey);
-  const runs=data.runs.filter(r=>r.slug===entry.slug&&r.sourceKey===entry.sourceKey&&benchmarks.some(b=>b.id===r.benchmarkId&&b.version===r.benchmarkVersion)).map(r=>({...r,summary:summarizeRun(r)}));
+  const runs=data.runs.filter(r=>r.slug===entry.slug&&r.sourceKey===entry.sourceKey&&benchmarks.some(b=>b.id===r.benchmarkId&&b.version===r.benchmarkVersion&&benchmarkKey(b)===r.benchmarkKey)).map(r=>({...r,summary:summarizeRun(r)}));
   const historyCount=data.reviews.filter(r=>r.slug===entry.slug).length+data.runs.filter(r=>r.slug===entry.slug).length-reviews.length-runs.length;
   return {reviews,runs,historyCount,status:reviews.some(r=>r.outcome==='concerns-found')?'concerns-recorded':reviews.length?'review-recorded':'unreviewed'};
 }
