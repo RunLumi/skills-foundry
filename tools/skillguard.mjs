@@ -38,7 +38,7 @@ function rootDirectory(project,relative){
   abs=join(abs,part);
   const st=statMaybe(abs);
   if(!st)return null;
-  check(st.isDirectory()&&!st.isSymbolicLink(),'Skill root contains a symlink or non-directory: '+relative);
+  check(st.isDirectory()&&!st.isSymbolicLink(),'Skill root contains a symlink or non-directory: '+relative+'. Use an inspected project-local copy layout; do not follow untrusted links.');
  }
  return abs;
 }
@@ -55,7 +55,7 @@ export function scanProject(project=process.cwd()){
    const folded=path.toLowerCase();
    check(!seen.has(folded),'Case-colliding skill paths: '+path);seen.add(folded);
    const full=join(abs,name),st=lstatSync(full);
-   check(!st.isSymbolicLink(),'Symlink refused: '+path);
+   check(!st.isSymbolicLink(),'Symlink refused: '+path+'. Use an inspected project-local copy layout; do not follow untrusted links.');
    if(st.isDirectory()){walk(full,path,depth+1);continue;}
    check(st.isFile(),'Nonregular skill file refused: '+path);
    check(files.length<MAX_FILES&&st.size<=MAX_FILE&&total+st.size<=MAX_TOTAL,'Skill inventory exceeds file or byte budget: '+path);
@@ -100,26 +100,48 @@ export function compareLocks(before,after){
  const changed=after.files.filter(f=>old.has(f.path)&&(old.get(f.path).sha256!==f.sha256||old.get(f.path).bytes!==f.bytes)).map(f=>({path:f.path,before:old.get(f.path),after:f}));
  return {matches:!addedRoots.length&&!removedRoots.length&&!added.length&&!removed.length&&!changed.length,addedRoots,removedRoots,added,removed,changed};
 }
+export function diffProjects(beforeProject,afterProject){
+ const before=scanProject(beforeProject),after=scanProject(afterProject);
+ const beforeSkills=skillPaths(before).length,afterSkills=skillPaths(after).length;
+ check(beforeSkills+afterSkills>0,'No SKILL.md found in either supported inventory. No skill change verdict.');
+ return {schemaVersion:1,beforeSkills,afterSkills,...compareLocks(before,after)};
+}
+function printDiff(result){
+ if(result.matches){console.log('SkillGuard: no byte or path drift. This is not a security verdict.');return;}
+ for(const r of result.addedRoots)console.log('+ root '+r);
+ for(const r of result.removedRoots)console.log('- root '+r);
+ for(const f of result.added)console.log('+ '+f.path);
+ for(const f of result.removed)console.log('- '+f.path);
+ for(const f of result.changed)console.log('~ '+f.path+' ('+f.before.sha256.slice(0,12)+' → '+f.after.sha256.slice(0,12)+')');
+ console.log('SkillGuard: drift detected. Review the changes; do not automatically refresh the trusted baseline.');
+}
 function requireSkills(lock){check(skillPaths(lock).length>0,'No SKILL.md found in supported project roots. Refusing to certify an empty inventory.');}
 const json=v=>JSON.stringify(v,null,2)+'\n';
-function help(){console.log('Lumi SkillGuard | offline skill inventory\n\nUsage: node skillguard.mjs <scan|init|snapshot|check> [--project DIR] [--baseline FILE] [--json]\n\nscan       List skill folders and file hashes; no writes.\ninit       Create '+LOCK+' in the project; refuses overwrite.\nsnapshot   Print a candidate lock to stdout; review before replacing baseline.\ncheck      Compare all supported roots with the reviewed lock; exit 1 for drift.\n\n--baseline FILE is for check only (default: project/'+LOCK+').\n--json is for scan/check only. Exit 2 for errors or empty initial inventory.\nNo networking, installation, execution, or safety certification.');}
+function help(){console.log('Lumi SkillGuard | offline skill inventory\n\nUsage: node skillguard.mjs <scan|init|snapshot|check|diff> [--project DIR] [--baseline FILE] [--against DIR] [--json]\n\nscan       List skill folders and file hashes; no writes.\ninit       Create '+LOCK+' in the project; refuses overwrite.\nsnapshot   Print a candidate lock to stdout; review before replacing baseline.\ncheck      Compare all supported roots with the reviewed lock; exit 1 for drift.\ndiff       Compare two stable project checkouts directly; no lockfile required.\n\n--against DIR is required for diff (trusted base checkout).\n--baseline FILE is for check only (default: project/'+LOCK+').\n--json is for scan/check/diff. Exit 2 for errors, incomplete scans or no relevant skills.\nNo networking, installation, execution, or safety certification.');}
 function parse(argv){
  if(!argv.length||argv[0]==='--help'||argv[0]==='-h')return {command:'help'};
  const [command,...args]=argv;
- check(['scan','init','snapshot','check'].includes(command),'Unknown command: '+command);
- let project=process.cwd(),baseline,asJson=false;const seen=new Set();
+ check(['scan','init','snapshot','check','diff'].includes(command),'Unknown command: '+command);
+ let project=process.cwd(),baseline,against,asJson=false;const seen=new Set();
  for(let i=0;i<args.length;i++){
   const option=args[i];check(!seen.has(option),'Duplicate option: '+option);seen.add(option);
   if(option==='--json'){asJson=true;continue;}
-  check(['--project','--baseline'].includes(option)&&i+1<args.length&&!args[i+1].startsWith('--'),'Unknown option or missing value: '+option);
-  const v=args[++i];if(option==='--project')project=v;else baseline=v;
+  check(['--project','--baseline','--against'].includes(option)&&i+1<args.length&&!args[i+1].startsWith('--'),'Unknown option or missing value: '+option);
+  const v=args[++i];if(option==='--project')project=v;else if(option==='--baseline')baseline=v;else against=v;
  }
  check(!baseline||command==='check','--baseline is only valid for check');
- check(!asJson||['scan','check'].includes(command),'--json is only valid for scan/check');
- return {command,project:realpathSync(resolve(project)),baseline,asJson};
+ check(!asJson||['scan','check','diff'].includes(command),'--json is only valid for scan/check/diff');
+ check(command==='diff'?!!against:!against,'--against is required for diff and not valid elsewhere');
+ return {command,project:realpathSync(resolve(project)),baseline,against,asJson};
 }
 export function main(argv=process.argv.slice(2)){
  const opts=parse(argv);if(opts.command==='help'){help();return 0;}
+ if(opts.command==='diff'){
+  const result=diffProjects(opts.against,opts.project);
+  if(opts.asJson)process.stdout.write(json(result));
+  else {console.log('SkillGuard: '+result.beforeSkills+' → '+result.afterSkills+' skill folders (base → candidate).');printDiff(result);}
+  return result.matches?0:1;
+ }
  const current=scanProject(opts.project),skills=skillPaths(current);
  if(opts.command==='scan'){
   if(opts.asJson)process.stdout.write(json({skills,inventory:current}));
@@ -136,15 +158,7 @@ export function main(argv=process.argv.slice(2)){
  requireSkills(baseline);
  const result=compareLocks(baseline,current);
  if(opts.asJson)process.stdout.write(json(result));
- else if(result.matches)console.log('SkillGuard: no byte or path drift in '+current.files.length+' files. This is not a security verdict.');
- else {
-  for(const r of result.addedRoots)console.log('+ root '+r);
-  for(const r of result.removedRoots)console.log('- root '+r);
-  for(const f of result.added)console.log('+ '+f.path);
-  for(const f of result.removed)console.log('- '+f.path);
-  for(const f of result.changed)console.log('~ '+f.path+' ('+f.before.sha256.slice(0,12)+' → '+f.after.sha256.slice(0,12)+')');
-  console.log('SkillGuard: drift detected. Review the changes; do not automatically refresh the trusted baseline.');
- }
+ else printDiff(result);
  return result.matches?0:1;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

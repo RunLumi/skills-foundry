@@ -1,0 +1,46 @@
+# Copy into .github/workflows/ AFTER a reviewed SkillGuard CLI supporting diff
+# is already vendored at tools/skillguard.mjs on the default branch.
+# Advisory report by default; see docs/ci-integration.md for enforcement limits.
+name: SkillGuard change report
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  skill-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout trusted base
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted-base
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Checkout proposed merge result as data
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Compare skill files without executing candidate code
+        shell: bash
+        run: |
+          set +e
+          node trusted-base/tools/skillguard.mjs diff --against trusted-base --project candidate
+          status=$?
+          set -e
+          case "$status" in
+            0) echo "SkillGuard: no inventoried drift." ;;
+            1) echo "::warning::Skill files changed. Inspect the report and review source before merging." ;;
+            *) echo "::error::Skill comparison incomplete; inspect the failure."; exit "$status" ;;
+          esac
+          # To enforce an unchanged-skills policy, explicitly exit 1 for status 1.
+          # This does not make a candidate-editable workflow an independent security boundary.

@@ -4,10 +4,12 @@
 
 Read [strategy](docs/strategy.md), [execution plan](docs/execution-plan.md) and [progress](docs/progress.md) before starting work. Historical milestones below describe implementation, not production release or adoption.
 
-- [ ] R0–R2: maintainer review, exact-head checks, authorized merge of green baseline.
+- [x] v0.8 and strategy merged into main at 49b0f1ec; main CI passed (49141491703).
+- [ ] Review exact-head CI and maintainer approval for subsequent changes.
 - [ ] R3/D1: real installer copy/symlink and harmless agent activation tests; document unsupported layouts accurately.
 - [ ] R4: authorized /skills/ deployment and exact revision verification.
-- [ ] D3/D4: trusted-base CI example tested on real supported checkout, one authorized foundry pilot.
+- [x] Proposed no-lock two-checkout diff, GitHub Actions starter, and actual-catalog temporary-checkout integration test implemented.
+- [ ] D3/D4: verify proposal CI, exercise copied workflow in a real authorized target repo and record incremental value.
 - [ ] D5/D6: observe external onboarding and fix highest-impact measured friction.
 - [ ] Gate 2: 5 external activations / 3 retained at day 14; 10 / 5 and 3 incremental findings at day 30.
 - [ ] Gate 3: complete genuine paired evaluation and separate held-out follow-up.

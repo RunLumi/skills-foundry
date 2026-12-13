@@ -1,33 +1,34 @@
 # Execution state and decision log
 
-Last verified 2026-12-14 from GitHub. Update from observed evidence after every material release or pilot, not merely when new code is written.
+Last checked 2026-12-14 from GitHub. Update only from observed evidence.
 
-## Current state
-
-| Item | Verified state | Evidence / next action |
+| Item | State | Evidence / next action |
 |---|---|---|
-| Default branch | Foundation v0.1 | https://github.com/RunLumi/skills-foundry/commit/bfc1042c66a2a7a1b3bd614ff47d100879f9c8cc |
-| PR #1 | v0.8 head, not merged at inspection | https://github.com/RunLumi/skills-foundry/pull/1 ; head 5c1b7a285e3f2f7665f63636e1b5044151d5bf70 |
-| v0.8 validation/browser CI | Passed | https://github.com/RunLumi/skills-foundry/actions/runs/49140423635 |
-| v0.9 Doctor/Review | Detached commit exists; previous ref update authorization declined. Not attached to PR, not verified in CI. | https://github.com/RunLumi/skills-foundry/commit/93c6a414228317477118942453abf084c29b0163 ; maintainer decide whether to review/apply separately. |
-| Website | Deployment not verified | Authorized Cloudflare owner to deploy approved revision and run read-only checks. |
-| Agent installation | Actual cross-agent runtime compatibility unverified | Reproduce a harmless real install/activation; record version and layout. |
-| Skill efficacy | Calibration suites and tooling exist; no actual independent results verified | One genuine paired pilot with held-out follow-up. |
-| External adoption | No verified activation or retention records available | Start opt-in pilot after usable release. |
+| Default branch | v0.8 + strategy merged; main CI passed | https://github.com/RunLumi/skills-foundry/commit/49b0f1ec3d9dac671b9069bda14f25e975018ed7 ; https://github.com/RunLumi/skills-foundry/actions/runs/49141491703 |
+| v0.9 Doctor/Review | Detached, not in main; previously declined branch update; no CI | https://github.com/RunLumi/skills-foundry/commit/93c6a414228317477118942453abf084c29b0163 ; leave separate for explicit review. |
+| No-lock onboarding | Implementation proposed in new PR; tests added, exact-head CI pending at authoring | tools/skillguard.mjs diff, examples/github-actions/skill-review.yml, test/skillguard-onboarding.test.mjs, docs/ci-integration.md. |
+| Public website | Deployment not verified; public URL and catalog could not be retrieved during this check | Authorized Cloudflare owner to verify route and actual revision. Inaccessibility of a retrieval tool is not proof the site is down. |
+| Actual agent installation | Unverified | Reproduce a harmless real install/activation and record versions/layout. |
+| Skill efficacy | Public cases exist; no verified independent model results | Run a genuine paired evaluation and held-out follow-up. |
+| External adoption | No verified activation or retention records available | Observe real target repository and independent first-use journeys. |
 
-## Decisions made
+## This iteration
 
-- Focus on independent skill quality assurance and workflow value, not a competing installer or a catalog size race. Existing skills CLI already has lock and update features; established security scanners exist.
-- Current symlink refusal is a known practical adoption constraint; maintain fail-closed behavior while investigating safe interoperability.
-- Release current green baseline before speculative development. Keep detached, previously unapproved v0.9 separate pending review.
-- Adopt provisional solo-maintainer time/cost limits and evidence-based targets in strategy.md. They require owner review and do not authorize spending or external actions.
+- Prior strategy correctly prioritized release and real feedback; main is no longer at v0.1.
+- Reduce adoption cost: two-checkout comparison requires no lockfile. The existing trusted lock workflow is still available.
+- Added an advisory GitHub Actions starter and real-catalog temporary-checkout integration test with a candidate-controlled lock and checker, plus copy-layout failure guidance.
+- Tests are implementation evidence, not actual external adoption. The example has not yet run in a target repository. No claim that candidate-editable workflow definitions enforce an independent security boundary.
+- The previous detached v0.9 code remains separate; this proposal starts from merged main and does not apply it.
 
 ## Active next action
 
-R0–R2 in execution-plan.md: maintainer reviews and releases approved PR #1, with green checks. Then R3/D1: run a real supported installer layout and complete the first independent first-use test. No claim of deployment until R4 passes. Do not count documentation or unit tests as external adoption.
+1. Verify CI and maintainer review of this proposed onboarding revision.
+2. With explicit authorization, select one existing skill-using repository and try the copy-ready workflow. Record real elapsed time, existing alternative, incremental finding (or none), unsupported layout and removal cost. Do not count the internal fixture as a pilot.
+3. Prioritize safe installer interoperability and actual agent activation if the real setup fails. Do not add features merely to increase scope.
+4. Verify production deployment, then run independent invitations and retention/evaluation gates from strategy.md.
+
+Provisional limits remain 8 hours/week and US$50/month, not authorization to spend. No external outreach, other repository mutation, deployment, model calls or independent results claimed.
 
 ## Log template
 
-Date | task ID | responsible owner | approved scope | source revision | commands / evidence link | observed result | known limitations | next action / blocker.
-
-No actual outreach, external repository modifications, model calls or deployment are implied by these documents.
+Date | task ID | owner | approved scope | source revision | commands/evidence link | observed result | limitations | next action/blocker.

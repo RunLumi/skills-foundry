@@ -58,6 +58,8 @@ test('static build has valid local links, canonical URLs, exact downloads and no
  assert.deepEqual(guardBytes,readFileSync('tools/skillguard.mjs'));
  assert.equal(guard.sha256,createHash('sha256').update(guardBytes).digest('hex'));
  assert.ok(read('guard/index.html').includes('node skillguard.mjs check'));
+ assert.ok(read('guard/index.html').includes('node skillguard.mjs diff --against ../trusted-base --project ../candidate'));
+ assert.ok(read('guard/index.html').includes('/docs/ci-integration.md'));
  assert.ok(read('agent-guide/index.html').includes('Discover → inspect → retrieve → approve'));
  assert.ok(read('index.html').includes('evidence-filter'));
  assert.ok(read('compare/index.html').includes('compare-root'));

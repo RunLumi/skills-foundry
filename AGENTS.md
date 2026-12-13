@@ -11,7 +11,7 @@ Lumi Skills is the free, open-source, vendor-neutral quality toolchain for agent
 - [Roadmap](ROADMAP.md): release history and gated backlog.
 - [Security](SECURITY.md), [SkillGuard](docs/skillguard.md), [evaluation](docs/evaluation.md).
 
-The execution plan determines current priority. Do not reopen deferred work merely because an agent can implement it.
+The execution plan determines current priority. Do not reopen deferred work merely because an agent can implement it. After each release, verify current main and CI before relying on the progress log. A successful merge is not deployment or external adoption.
 
 ## Success
 
@@ -49,3 +49,7 @@ Record exact commits, commands, observed results and unresolved limitations in d
 ## Stop rules
 
 If approval, credentials, independent feedback or a real evaluation is missing, mark it blocked; do not manufacture progress. Once the release/pilot gate is met, collect evidence before feature expansion. After 20 relevant external invitations with fewer than 3 genuine activations, investigate the wedge and onboarding rather than expanding the catalog. If the current substitute solves the problem with less friction, integrate it, change the wedge, or stop. No new backend, autonomous execution, marketplace, monitoring service or paid infrastructure until the gates in docs/execution-plan.md justify it.
+
+## First-use contract
+
+Start users with a no-lock, read-only comparison of two stable checkouts; offer persistent lockfiles only where they help the workflow. Maintain [CI integration](docs/ci-integration.md), the reviewed starter and its internal real-catalog integration test. Distinguish advisory reporting from a protected, independent enforcement gate. The next adoption test is an actual skill-using repository outside this catalog: compare against its current Git diff/installer workflow, record time and incremental value, and fix only reproduced friction. Do not call a synthetic drift test an external finding.

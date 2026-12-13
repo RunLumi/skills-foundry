@@ -46,3 +46,7 @@ This deliberately rejects even intentional skill changes until a maintainer revi
 - Refuses symlinks (including ancestors of skill roots), nonregular files, nonportable paths, case collisions, excessive depth, 10,000 files/directories, 8 MiB per file, or 64 MiB total. A failed scan does not produce a valid baseline.
 - The lock contains relative paths, sizes and hashes, not file contents. Review metadata before sharing; even hashes can disclose low-entropy content. Do not place secrets in skill directories.
 - No dependency on a specific skill marketplace. It can protect locally installed, vendored, or team-authored skills so long as they are in supported folders.
+
+## No-lock checkout comparison
+
+Run `node tools/skillguard.mjs diff --against ../trusted-base --project ../candidate` with a reviewed checker. Add `--json` for a structured report. No lockfile creation or candidate execution. It compares every inventoried file and root; it reports first skill additions and last removals. Both inventories without SKILL.md are an unavailable comparison (exit 2). Exit 1 means drift, not necessarily a defect. See [CI integration](ci-integration.md) for the copy-ready advisory GitHub Actions workflow and its trust boundaries.

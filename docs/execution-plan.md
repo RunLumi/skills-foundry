@@ -2,7 +2,9 @@
 
 This is the canonical ordered backlog. Strategy assumptions and budget are in strategy.md; progress.md records actual results. Each task needs a responsible owner and observed evidence. Maintainer = authorized repository owner/reviewer; engineering agent = contributor implementing approved scope. No automatic outreach, deployment, changes to other repositories or spending.
 
-## Gate 0 — release the working foundation (first 1–2 working days)
+## Gate 0 — release the working foundation
+
+Observed state: v0.8 and the preceding strategy have merged into main at 49b0f1ec; main CI passed (49141491703). R2 is satisfied for that baseline. Maintainer review of future revisions, real installation and deployment remain separate gates. The detached v0.9 commit is not included.
 
 | ID | Task | Owner | Acceptance / evidence |
 |---|---|---|---|
@@ -21,7 +23,7 @@ R0–R3 are sufficient to start a GitHub-only developer pilot; R4 is required be
 |---|---|---|
 | D1 | Record actual installer copy/symlink fixtures and reference-validator comparison | At least one named installer version, two real layouts; local sample activation in at least one authorized agent. Existing SkillGuard safely rejects unsupported cases with actionable instructions. Check standard optional fields and multiline YAML against reference validation; separate Lumi policy from spec failures. |
 | D2 | Review detached Doctor/Review, test targeted improvements if they solve observed problems | Isolated test cases for missing entrypoint/reference, name mismatch, duplicate aliases, invalid YAML and modified companion files. JSON output deterministic, no skill execution or outbound data. No unsupported parser case called valid/invalid conclusively. |
-| D3 | Provide a tested trusted-base CI example | Run trusted checker/lock against separate candidate checkout. A candidate that edits skill and its own lock fails trusted comparison; intended baseline updates require review. No candidate-controlled execution in privileged context. Candidate self-check can be documented only as accidental drift protection. |
+| D3 | Provide a tested trusted-base CI example | Provide a no-lock direct comparison and reviewed PR workflow starter; execute the trusted checker against two separate checkouts. A candidate that edits its skill, refreshes its own lock and replaces its own checker must still be detected. Exercise actual catalog in temporary checkouts in CI, then exercise the copied workflow in one real target repo. Distinguish advisory report from independently protected enforcement. Record exact elapsed time and actual incremental value versus Git diff. |
 | D4 | Dogfood on this repo and one authorized foundry repository | Record revision, source type, existing baseline/substitute, exact integration steps and time; demonstrate an intentional test change and rollback, plus any actual incremental finding. Internal use is labeled separately. No repository mutation without explicit permission. |
 | D5 | Observe first-use journeys | Recruit 3 relevant independent developers from the first 20 invitations where authorized. Record real screens/commands/failure, whether a useful finding occurred and whether they would keep it. Do not count test fixtures or owner-controlled repos. |
 | D6 | Fix highest-frequency actual onboarding problem | Reproduce at least two independent failures (or one critical safety issue), implement smallest change, add regression test and re-run original user journey. Measure before/after. |
@@ -69,4 +71,4 @@ Deferred: proprietary installer, automatic skill execution, remote monitoring, r
 
 Provisional 8 hours/week: 4h solve observed developer problem, 2.5h user sessions/outreach, 1.5h evidence/tests. No paid resources without approval. Monday choose one measurable bottleneck and acceptance test; by week end show an actual user's result, failing regression fixed, release, or a documented blocker. Keep progress.md current. If no new evidence, do not manufacture a new version.
 
-Next observable action: review and release the existing green PR baseline, then run the first authorized developer onboarding journey. See progress.md for exact current status.
+Next observable action: review/test the no-lock onboarding proposal; then run the first authorized target-repository onboarding journey. Use a real installer layout and a real review, not another speculative version. See progress.md for exact current status.

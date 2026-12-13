@@ -91,3 +91,9 @@ Potential future paid features (organization policy/reporting or private evidenc
 - Day 90: conditional goal of 25 retained independent repositories, 10 independent contributors and 3 useful, independently reproducible held-out evaluation reports. If thresholds are missed, narrow further or stop; do not inflate stars, downloads or internal usage to compensate.
 
 The north star is retained independent use with demonstrated incremental utility. Universal developer adoption is an ambition, never a release criterion or factual claim.
+
+## 8. First-use decision — reduce the cost of trying Lumi
+
+The v0.8 baseline and prior strategy are now merged; main CI passed at 49b0f1ec. The next implementation proposal removes lockfile creation from the initial change-review journey. One reviewed CLI file plus two stable checkouts should be sufficient to see the full skill inventory diff. Keep the existing persistent lock workflow optional. Provide a copy-ready advisory PR report and a separate explicit enforcement design; a candidate-editable workflow must not be sold as an independent security control.
+
+Compare this new journey against normal Git diff and the existing installer in an observed repository. The success threshold is a useful finding or meaningfully faster scoped review in a real task, with setup under ten minutes and no unwanted code execution or data upload. A real retained user, not the number of CLI commands, determines the next investment.
