@@ -18,8 +18,18 @@
 - [x] Source identities, version-matched review records, paired-trial schema and evidence pages.
 - [x] Five public calibration benchmark suites, 15 test cases; no recorded model runs yet.
 - [x] Generated-site link, canonical and source-hash regression tests added.
-- [ ] Confirm v0.2 CI and browser QA; verify deployment and contributor usability.
+- [x] v0.2 GitHub CI passed at 6712e6cd (run 49137823544: validate, test, build).
+- [ ] Browser QA, production deployment, and independent contributor usability.
 - [ ] Obtain actual review/evaluation evidence before claiming effectiveness or compatibility.
+
+## Registry v0.3 — Contributor and evaluation workbench
+
+- [x] Local skill creation studio generates matching SKILL.md and registry entry, with explicit license confirmation.
+- [x] Version-matched public evaluation packets and manual paired-evidence recorder (no execution or uploads).
+- [x] Strict hosted metadata validation; description must match source; reject ambiguous YAML scalars.
+- [x] Unit and generated-site tests for submission/evidence drafts and packet provenance.
+- [ ] Verify v0.3 CI and browser interactions; publish live only after deployment validation.
+- [ ] Recruit actual evaluators and contributors. Record genuine results separately from public fixtures and unit tests.
 
 ## Phase 1 — Real feedback
 

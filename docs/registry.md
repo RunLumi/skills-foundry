@@ -21,3 +21,5 @@ Catalog JSON v2 is generated at /skills/catalog.json, including sourceKey and ev
 registry/collections.json defines editorial collections; registry/benchmarks.json defines public calibration suites; registry/evidence.json stores review and paired trial records. See docs/evaluation.md. No submission metadata is trusted as a review or evaluation.
 
 The generated benchmarks.json includes benchmarkKey, a SHA-256 fingerprint of the suite identity and cases. Recorded evaluations match both its version and its fingerprint.
+
+Hosted metadata uses exact fields (unknown fields are rejected), and the registry description must match the hosted SKILL.md description. The browser studio generates both from one input and validates the same restricted YAML format. Only explicit MIT-licensed hosted contributions are supported by the studio; external entries retain their declared upstream license.

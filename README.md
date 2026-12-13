@@ -10,7 +10,8 @@ A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at th
 - Open submissions: contribute a new skill via a PR or nominate an existing GitHub skill via an issue.
 - Agent Skills-compatible folders. No proprietary installer or runtime.
 - Exact source identities, downloadable hosted skill files, declared permissions, and version-specific review/evaluation records.
-- Local SKILL.md validator and nomination preparation helper: no accounts, no uploads.
+- Local SKILL.md validator, skill creation studio, nomination helper and manual paired-evaluation recorder: no accounts, no uploads.
+- Downloadable, version-matched evaluation task packets and reviewable evidence drafts.
 - Five public calibration benchmark suites (15 cases), paired trial schema and evidence pages. No measured effectiveness claims yet.
 - Machine-readable catalog, benchmark definitions and llms.txt for straightforward discovery.
 - A dependency-free build, tests, and Cloudflare Workers static-assets deployment configuration.

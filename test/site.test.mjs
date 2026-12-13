@@ -5,7 +5,7 @@ import {readFileSync,existsSync,statSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {loadRegistry} from '../scripts/registry.mjs';
-import {loadEvidence,evidenceFor} from '../scripts/evidence.mjs';
+import {loadEvidence,evidenceFor,benchmarkKey} from '../scripts/evidence.mjs';
 test('static build has valid local links, canonical URLs, exact downloads and no fabricated results',()=>{
  execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'pipe'});
  const read=p=>readFileSync(join('dist',p),'utf8');
@@ -34,6 +34,15 @@ test('static build has valid local links, canonical URLs, exact downloads and no
   }
   const entries=loadRegistry();const {benchmarks,data}=loadEvidence(entries);const expected=evidenceFor(entries.find(x=>x.slug===e.slug),benchmarks,data);assert.equal(e.evidence.runCount,expected.runs.length);assert.equal(e.evidence.reviewCount,expected.reviews.length);
  }
+ const suites=JSON.parse(read('benchmarks.json')).benchmarks;
+ for(const b of suites){
+  const packet=JSON.parse(read('benchmarks/'+b.id+'/packet.json'));
+  const item=catalog.skills.find(x=>x.slug===b.slug);
+  assert.equal(packet.skill.sourceKey,item.sourceKey);
+  assert.equal(packet.benchmark.benchmarkKey,benchmarkKey(b));
+  assert.ok(read('benchmarks/'+b.id+'/evaluate/index.html').includes('data-packet='));
+ }
+ assert.ok(read('create/index.html').includes('Prepare files'));
  assert.ok(read('404.html').includes('content="noindex"'));
  assert.ok(read('index.html').includes('Search skills'));
  assert.ok(read('submit/index.html').includes('Prepare nomination details'));

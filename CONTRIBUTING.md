@@ -4,7 +4,7 @@ Anyone may submit. Publication is moderated.
 
 ## New hosted skill
 
-1. Fork this repository and create skills/<slug>/SKILL.md following the Agent Skills specification.
+1. Optionally use the browser studio at /skills/create/ to generate a matching SKILL.md and registry entry locally. Confirm redistribution rights under MIT for hosted contributions. Fork this repository and create skills/<slug>/SKILL.md following the Agent Skills specification.
 2. Add a registry/skills.json entry (see docs/registry.md). Use a unique slug, clear description, author, license, category, and declared capabilities.
 3. Include realistic examples and limitations. Only bundle code, assets and references you are authorized to redistribute. For this MVP, hosted skills are instruction-only; executable scripts and binary assets need a separate maintainer review before support is enabled.
 4. Optionally use the local browser validator at /skills/lint/. Run npm run validate, npm test, and npm run build.
