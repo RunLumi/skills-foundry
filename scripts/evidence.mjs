@@ -46,6 +46,7 @@ export function validateEvidence(data,entries,benchmarks){
     const b=byBenchmark.get(r.benchmarkId);
     check(b&&b.slug===r.slug&&Number.isSafeInteger(r.benchmarkVersion)&&r.benchmarkVersion>0&&r.benchmarkVersion<=b.version,'Invalid benchmark reference');
     check(typeof r.benchmarkKey==='string'&&/^sha256:[a-f0-9]{64}$/.test(r.benchmarkKey),'Benchmark fingerprint required');
+    if(Object.hasOwn(r,'auditKey'))check(typeof r.auditKey==='string'&&/^sha256:[a-f0-9]{64}$/.test(r.auditKey),'Invalid audit fingerprint');
     check(Array.isArray(r.trials)&&r.trials.length>0&&r.trials.length<=10000,'Invalid trials');
     for(const t of r.trials)check(t&&slug.test(t.caseId??'')&&Number.isSafeInteger(t.repeat)&&t.repeat>0&&typeof t.baseline==='boolean'&&typeof t.withSkill==='boolean'&&text(t.rationale,2000),'Invalid trial');
     unique(r.trials,t=>t.caseId+':'+t.repeat,'paired trial');

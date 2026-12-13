@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadRegistry} from '../scripts/registry.mjs';
+import {loadEvidence,validateEvidence,summarizeRun} from '../scripts/evidence.mjs';
+import {createPlan,validatePlan,operatorTasks,responseTemplate,blindPacket,gradeTemplate,finalizeRun,fingerprint,validRunId} from '../scripts/eval-kit.mjs';
+const entries=loadRegistry(),{benchmarks}=loadEvidence(entries);
+const b=benchmarks[0],e=entries.find(s=>s.slug===b.slug);
+const p=createPlan(e,b,'unit-test-run',2,()=>1);
+const d={schemaVersion:1,date:'2026-12-14',operator:'Test operator',model:'Synthetic fixture model',configuration:'No tools',protocol:'Fresh sessions',limitations:'Synthetic tests only'};
+function fixtures(){
+ const responses=responseTemplate(p);responses.sanitized=true;
+ responses.responses=responses.responses.map(r=>({...r,text:'Synthetic fixture output '+r.id}));
+ const packet=blindPacket(p,b,responses),grades=gradeTemplate(packet);
+ grades.grader='Fixture grader';grades.confirmed=true;
+ grades.grades=grades.grades.map(g=>({...g,outcome:g.id.endsWith('-a')?'pass':'fail',rationale:'Synthetic test rationale'}));
+ return {responses,packet,grades};
+}
+test('paired coverage and operator tasks separate from rubric',()=>{
+ assert.equal(p.pairs.length,6);assert.equal(new Set(p.pairs.flatMap(x=>[x.a,x.b])).size,12);
+ assert.equal(validatePlan(p,e,b),p);
+ const task=operatorTasks(p,b);assert.equal(task.sessions.length,12);
+ for(const x of p.pairs){
+  const s=task.sessions.filter(y=>[x.a,x.b].includes(y.responseId));
+  assert.equal(s[0].condition,'with-skill');assert.equal(s[1].condition,'baseline');assert.equal(s[0].task,s[1].task);assert.ok(s.every(y=>!Object.hasOwn(y,'criterion')));
+ }
+ assert.ok(!validRunId('../escape'));assert.throws(()=>createPlan(e,b,'bad',0));assert.throws(()=>createPlan(e,b,'bad',11));
+});
+test('masked grading packet contains rubric and outputs but not assignment or metadata',()=>{
+ const {packet}=fixtures();assert.equal(packet.pairs.length,6);
+ assert.deepEqual(Object.keys(packet).sort(),['pairs','schemaVersion']);
+ for(const x of packet.pairs){assert.deepEqual(Object.keys(x).sort(),['criterion','outputs','task']);assert.equal(x.outputs.length,2);}
+ assert.ok(!JSON.stringify(packet).includes('with-skill'));assert.ok(!JSON.stringify(packet).includes(e.sourceKey));
+});
+test('finalize maps labels to conditions and binds audit',()=>{
+ const {responses,packet,grades}=fixtures(),{run,audit}=finalizeRun(p,e,b,d,responses,packet,grades);
+ assert.equal(run.auditKey,fingerprint(audit));assert.equal(run.trials.length,6);
+ assert.ok(run.trials.every(t=>!t.baseline&&t.withSkill));assert.equal(summarizeRun(run).deltaPoints,100);
+ assert.doesNotThrow(()=>validateEvidence({reviews:[],runs:[run]},entries,benchmarks));
+ assert.throws(()=>validateEvidence({reviews:[],runs:[{...run,auditKey:'fake'}]},entries,benchmarks));
+});
+test('reject stale source, edited benchmark, invalid assignment and changed output',()=>{
+ const {responses,packet,grades}=fixtures();
+ assert.throws(()=>validatePlan(p,{...e,sourceKey:'sha256:'+'0'.repeat(64)},b));
+ assert.throws(()=>validatePlan(p,e,{...b,cases:b.cases.map(c=>({...c,criterion:c.criterion+' changed'}))}));
+ assert.throws(()=>validatePlan({...p,pairs:p.pairs.map((x,i)=>i?x:{...x,order:['a','a']})},e,b));
+ const edited={...responses,responses:responses.responses.map((r,i)=>i?r:{...r,text:'Edited output'})};
+ assert.throws(()=>finalizeRun(p,e,b,d,edited,packet,grades));
+});
+test('reject missing, unconfirmed and duplicate evidence',()=>{
+ const {responses,packet,grades}=fixtures();
+ assert.throws(()=>blindPacket(p,b,responseTemplate(p)));
+ assert.throws(()=>blindPacket(p,b,{...responses,sanitized:false}));
+ assert.throws(()=>blindPacket(p,b,{...responses,responses:responses.responses.slice(1)}));
+ for(const bad of [{...grades,confirmed:false},{...grades,grades:grades.grades.slice(1)},{...grades,grades:grades.grades.map((g,i)=>i?g:{...g,outcome:null})},{...grades,grades:grades.grades.map(g=>({...g,id:grades.grades[0].id}))},{...grades,packetKey:'changed'}])assert.throws(()=>finalizeRun(p,e,b,d,responses,packet,bad));
+});
+test('opposite condition assignment and order are supported',()=>{
+ const other=createPlan(e,b,'other-run',1,()=>0),r=responseTemplate(other);r.sanitized=true;r.responses=r.responses.map(x=>({...x,text:'Synthetic '+x.id}));
+ const packet=blindPacket(other,b,r),g=gradeTemplate(packet);g.grader='Test';g.confirmed=true;g.grades=g.grades.map(x=>({...x,outcome:x.id.endsWith('-a')?'pass':'fail',rationale:'Synthetic'}));
+ assert.ok(finalizeRun(other,e,b,d,r,packet,g).run.trials.every(t=>t.baseline&&!t.withSkill));
+});

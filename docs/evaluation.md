@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-Measure task success, not subjective skill quality. Five public calibration suites are defined; no measured model results are currently published. Public cases are useful for calibration, but they are not held-out tests and may be overfit.
+Measure task success, not subjective skill quality. Ten public calibration suites are defined; no measured model results are currently published. Public cases are useful for calibration, but they are not held-out tests and may be overfit.
 
 For each skill, define a task distribution, fixed scoring rubric and hidden or held-out cases before running. Compare the same model/version and tool permissions with and without the skill. Randomize or pair cases where possible; repeat stochastic trials. Report sample size, pass counts, uncertainty, latency, cost, token counts and critical failures. Keep a version-specific manifest including skill commit, model, runner configuration, fixture hash, dates and raw sanitized evidence. Don't compare scores across unrelated tasks or changed rubrics.
 
@@ -22,3 +22,7 @@ Run summaries report counts, paired improvements/regressions and percentage-poin
 ## Manual evaluation workbench
 
 Every benchmark page exposes a JSON task packet, including exact skill and suite fingerprints, and a local recorder. The packet is public and includes grading criteria; keep these out of the task prompts. Run both conditions in fresh matched sessions yourself; alternate order where practical and blind the grader to condition when possible. The one-pair-per-case recorder exports a draft run object, never executes a model, sends data or publishes evidence. Add the object to the runs array in registry/evidence.json with sanitized supporting transcripts and a PR. Never enter secrets. For more repeats, prepare a run directly using the same schema. The manual helper is a calibration aid, not an independent evaluator or proof of efficacy.
+
+## Repeated, condition-masked manual evaluation
+
+Use the [offline evaluation kit](offline-evaluation.md) to prepare randomized paired sessions, record real outputs, export grading packets without condition labels, then assemble an evidence draft and audit. Optional auditKey binds the separately reviewable sanitized audit; it does not certify authenticity. The local work directory is ignored by Git. No model calls, uploads or execution are performed.

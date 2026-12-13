@@ -12,6 +12,7 @@ A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at th
 - Exact source identities, downloadable hosted skill files, declared permissions, and version-specific review/evaluation records.
 - Local SKILL.md validator, skill creation studio, nomination helper and manual paired-evaluation recorder: no accounts, no uploads.
 - Downloadable, version-matched evaluation task packets and reviewable evidence drafts.
+- Offline repeated-pair evaluation kit with condition-masked grading, audit fingerprints and schema-valid draft exports.
 - Ten task-oriented first-party starter skills, ten public calibration benchmark suites (30 cases), paired trial schema and evidence pages. No measured effectiveness claims yet.
 - Five curated workflow collections. See [starter catalog](docs/starter-catalog.md) for scope and how to contribute evidence.
 - Ranked task-intent search, evidence filters, individual machine-readable skill manifests, benchmark definitions and llms.txt for human and agent discovery.
@@ -60,3 +61,7 @@ Run `npm install --no-save --ignore-scripts --package-lock=false playwright@1.65
 ## Agent integration and launch
 
 See [Agent integration](docs/agent-integration.md) and [deployment](docs/deployment.md). After authorized deployment, run `npm run check:deployment -- https://runlumi.app/skills/ <full-commit-sha>` to verify the actual served release and hosted bytes.
+
+## Contribute real evidence
+
+See [offline evaluation kit](docs/offline-evaluation.md). Run `npm run eval:kit -- list` to choose a public suite. The kit prepares experiments but never executes models or fabricates results.

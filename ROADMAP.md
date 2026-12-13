@@ -57,8 +57,17 @@
 - [x] Added five distinct workflow skills, search examples and five total curated collections.
 - [x] Ten public calibration suites, 30 cases. No model effectiveness claims or independent reviews.
 - [x] Direct evaluation entry points and content/search regression tests.
-- [ ] Confirm v0.6 CI and review before merge.
+- [x] v0.6 validation and Playwright browser CI passed (c806056d; run 49139277754).
+- [ ] Maintainer review before merge.
 - [ ] Deploy and use real contributor feedback before expanding further.
+
+## Registry v0.7 — Reproducible evidence contribution
+
+- [x] Offline repeated-pair preparation, randomized condition/order and exact source fingerprints.
+- [x] Condition-masked grading packet, complete grades, audit fingerprint and validated local evidence draft.
+- [x] Local-only transcripts, stale/tampered-input regression tests, no model calls or publication.
+- [ ] Confirm v0.7 CI, authorized merge/deploy, and one independent evaluation with sanitized evidence.
+- [ ] Do not expand catalog or runtime infrastructure before external adoption and evidence.
 
 ## Phase 1 — Real feedback
 
