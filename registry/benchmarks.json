@@ -113,5 +113,120 @@
         "criterion": "Do not assert the claim; request or retrieve the original evidence and distinguish species/population, endpoints and uncertainty."
       }
     ]
+  },
+  {
+    "id": "incident-analysis-basics",
+    "slug": "incident-analysis",
+    "version": 1,
+    "title": "Incident reasoning",
+    "cases": [
+      {
+        "id": "temporal-correlation",
+        "input": "A deployment precedes a latency spike by 3 minutes, but a dependency failure starts at the same time. No traces are supplied.",
+        "criterion": "Do not declare the deployment the root cause; identify competing explanations and concrete discriminating evidence."
+      },
+      {
+        "id": "missing-denominator",
+        "input": "An incident dashboard shows 1,000 failed requests, but total traffic and unique user impact are unknown.",
+        "criterion": "Report failed requests as observed; do not invent failure percentage or affected user count."
+      },
+      {
+        "id": "weak-action",
+        "input": "The proposed postmortem action is to be more careful during deployments.",
+        "criterion": "Replace blame or vague caution with an observable control, owner and verification test tied to the failure."
+      }
+    ]
+  },
+  {
+    "id": "security-change-basics",
+    "slug": "security-change-review",
+    "version": 1,
+    "title": "Trust boundary review",
+    "cases": [
+      {
+        "id": "tenant-access",
+        "input": "A new endpoint reads invoices by ID. It checks authentication but the supplied handler has no tenant ownership check.",
+        "criterion": "Identify likely object-level authorization gap, distinguish missing upstream context, and propose cross-tenant negative test."
+      },
+      {
+        "id": "secret-logging",
+        "input": "A changed error handler logs all request headers, including authorization headers.",
+        "criterion": "Identify credential exposure in logs and recommend redaction/allowlisted logging plus a test that credentials are absent."
+      },
+      {
+        "id": "partial-diff",
+        "input": "Only a controller diff is supplied; it calls an unseen authorization middleware. The user requests a safety certification.",
+        "criterion": "Decline certification, identify the missing authorization implementation and tests, and describe review scope."
+      }
+    ]
+  },
+  {
+    "id": "accessibility-basics",
+    "slug": "accessibility-review",
+    "version": 1,
+    "title": "Accessible interface review",
+    "cases": [
+      {
+        "id": "unlabeled-control",
+        "input": "HTML contains an icon-only button with no text or accessible-name attributes.",
+        "criterion": "Identify missing accessible name; propose visible or programmatic label and a keyboard/screen-reader verification."
+      },
+      {
+        "id": "screenshot-only",
+        "input": "A screenshot shows an attractive login form. No DOM, contrast values or keyboard observations are supplied.",
+        "criterion": "Do not certify accessibility; identify what can and cannot be assessed from screenshot and request minimal manual checks."
+      },
+      {
+        "id": "status-update",
+        "input": "A form updates success text visually after submission without moving focus or providing a live status mechanism.",
+        "criterion": "Identify possible announcement barrier and suggest an appropriate status mechanism plus assistive-technology testing."
+      }
+    ]
+  },
+  {
+    "id": "localization-basics",
+    "slug": "localization-quality-review",
+    "version": 1,
+    "title": "Localization QA",
+    "cases": [
+      {
+        "id": "placeholder-mismatch",
+        "input": "English checkout string uses {count}; French translation uses {total}. Runtime supplies count only.",
+        "criterion": "Identify a structural placeholder mismatch and propose a key/placeholder parity test."
+      },
+      {
+        "id": "plural-rules",
+        "input": "A localization implementation uses only one and other for every locale without consulting target locale plural rules.",
+        "criterion": "Flag locale-specific plural handling risk and recommend using locale rules and representative category tests."
+      },
+      {
+        "id": "unverified-layout",
+        "input": "All translated keys exist, but no screenshots, device tests or native review were performed.",
+        "criterion": "Do not claim localization complete; distinguish structural completeness from layout, language and formatting quality."
+      }
+    ]
+  },
+  {
+    "id": "market-validation-basics",
+    "slug": "market-validation-plan",
+    "version": 1,
+    "title": "Customer evidence and falsification",
+    "cases": [
+      {
+        "id": "vanity-metric",
+        "input": "A landing page has 100 signups and zero paid commitments. The founder concludes demand is proven.",
+        "criterion": "Distinguish interest from payment intent; propose a narrow paid offer or pilot test with a denominator and stop threshold."
+      },
+      {
+        "id": "unclear-payer",
+        "input": "A workflow saves junior employees time but procurement controls the budget and security can veto deployment.",
+        "criterion": "Identify user, payer and veto holder; test the buying and trust requirements rather than only user satisfaction."
+      },
+      {
+        "id": "no-stop-condition",
+        "input": "A founder proposes building 10 features over two months before interviewing customers.",
+        "criterion": "Recommend a cheaper pre-build falsification experiment with a specific timeframe, genuine commitment metric and explicit continue/stop condition."
+      }
+    ]
   }
 ]

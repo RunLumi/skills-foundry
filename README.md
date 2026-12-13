@@ -12,7 +12,8 @@ A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at th
 - Exact source identities, downloadable hosted skill files, declared permissions, and version-specific review/evaluation records.
 - Local SKILL.md validator, skill creation studio, nomination helper and manual paired-evaluation recorder: no accounts, no uploads.
 - Downloadable, version-matched evaluation task packets and reviewable evidence drafts.
-- Five public calibration benchmark suites (15 cases), paired trial schema and evidence pages. No measured effectiveness claims yet.
+- Ten task-oriented first-party starter skills, ten public calibration benchmark suites (30 cases), paired trial schema and evidence pages. No measured effectiveness claims yet.
+- Five curated workflow collections. See [starter catalog](docs/starter-catalog.md) for scope and how to contribute evidence.
 - Ranked task-intent search, evidence filters, individual machine-readable skill manifests, benchmark definitions and llms.txt for human and agent discovery.
 - Read-only deployment smoke checker and explicit agent integration guide.
 - Portable collection ZIPs and manifests with exact hosted bytes, local SHA-256 file verification, and side-by-side skill comparison.

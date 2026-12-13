@@ -47,8 +47,18 @@
 - [x] Per-skill JSON manifests, exact artifact metadata and agent integration guide.
 - [x] Read-only deployment verification with expected commit SHA, status/media-type/canonical/CSP checks and artifact hashes.
 - [x] Feedback issue template, hosted license consistency and expanded automated tests.
-- [ ] Verify v0.5 CI, authorized production deployment and real contributor journeys.
+- [x] v0.5 GitHub CI passed at bb59aa01 (run 49138944869).
+- [ ] Authorized production deployment and real contributor journeys.
 - [ ] Avoid further speculative platform expansion until external use and evidence are collected.
+
+## Registry v0.6 — Useful starter catalog
+
+- [x] Strengthened all five original skills with explicit inputs, method, deliverable and example.
+- [x] Added five distinct workflow skills, search examples and five total curated collections.
+- [x] Ten public calibration suites, 30 cases. No model effectiveness claims or independent reviews.
+- [x] Direct evaluation entry points and content/search regression tests.
+- [ ] Confirm v0.6 CI and review before merge.
+- [ ] Deploy and use real contributor feedback before expanding further.
 
 ## Phase 1 — Real feedback
 

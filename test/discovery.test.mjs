@@ -8,7 +8,7 @@ const entries=loadRegistry(),discovery=loadDiscovery(entries);
 const {benchmarks,data}=loadEvidence(entries);
 const items=entries.map(e=>({name:e.name,slug:e.slug,description:e.description,aliases:(discovery[e.slug]?.aliases??[]).join(' '),other:e.category}));
 test('search handles real task language and ranks exact matches higher',()=>{
- for(const [q,slug] of [['swagger','api-contract-review'],['production readiness','release-readiness'],['mutation testing','test-quality-review'],['technical SEO','seo-geo-review'],['fact check','research-claim-review']]){
+ for(const [q,slug] of [['swagger','api-contract-review'],['production readiness','release-readiness'],['mutation testing','test-quality-review'],['technical SEO','seo-geo-review'],['fact check','research-claim-review'],['incident postmortem','incident-analysis'],['security code review','security-change-review'],['a11y','accessibility-review'],['i18n QA','localization-quality-review'],['customer discovery','market-validation-plan']]){
   const matches=items.map(i=>({...i,score:searchScore(q,i)})).filter(i=>i.score!==null).sort((a,b)=>b.score-a.score);
   assert.equal(matches[0]?.slug,slug);
  }
