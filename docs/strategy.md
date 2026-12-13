@@ -92,12 +92,23 @@ Potential future paid features (organization policy/reporting or private evidenc
 
 The north star is retained independent use with demonstrated incremental utility. Universal developer adoption is an ambition, never a release criterion or factual claim.
 
-## 8. First-use decision — reduce the cost of trying Lumi
+## 8. Current execution decision: make the first review useful
 
-The v0.8 baseline and prior strategy are now merged; main CI passed at 49b0f1ec. The next implementation proposal removes lockfile creation from the initial change-review journey. One reviewed CLI file plus two stable checkouts should be sufficient to see the full skill inventory diff. Keep the existing persistent lock workflow optional. Provide a copy-ready advisory PR report and a separate explicit enforcement design; a candidate-editable workflow must not be sold as an independent security control.
+The original no-lock proposal and restricted canonical-alias revision both passed CI. Main remains v0.8 until the current PR is approved and merged. Do not advertise unmerged capabilities as a released product.
 
-Compare this new journey against normal Git diff and the existing installer in an observed repository. The success threshold is a useful finding or meaningfully faster scoped review in a real task, with setup under ten minutes and no unwanted code execution or data upload. A real retained user, not the number of CLI commands, determines the next investment.
+One immediate usability improvement is to surface the existing deterministic comparison directly in GitHub's job summary. Developers should be able to see the change count, entrypoint changes, supporting-file changes and aliases, know whether to review or investigate an unavailable scan, and retrieve full JSON only when needed. Keep the report local, bounded and literal; use normal Git diff for content review. No separate review service, additional runtime, or new CLI subcommand.
 
-## 9. Release discipline: one useful wedge, then real feedback
+The current release must demonstrate the complete journey: reviewed CLI, real supported installation layout, copy-ready advisory PR report, a deliberate change detected, a clean comparison after restoration, and an honest contrast with the user's existing workflow. Internal catalog fixtures test correctness, not customer value. The next gate is a real authorized repository, followed by independent first-use observations.
 
-PR #4's initial no-lock checkout comparison passed CI (49142044930). Extend the same review with a restricted canonical-alias compatibility fix and negative tests; do not build a separate product or another installer. The next evidence gate is real copy and symlink installations in a disposable authorized project, not another synthetic benchmark or broad feature list. Compare time, report quality and missed issues against the existing installer and Git diff. If the substitute is already sufficient, focus on measured task outcomes rather than widening the inventory tool. Preserve the existing retention thresholds and free local core.
+### Explicit product decision rules
+
+- A developer with existing skills should get a useful report without creating a lock or changing agent/installer. Preserve optional locks for approved baseline workflows.
+- Prefer a deterministic result with an actionable explanation to a generic AI-generated risk score. Never claim semantic/security assurance from inventory drift.
+- If the review adds no useful information or time savings compared with ordinary Git diff or the installer, do not add more review features merely to look differentiated. Narrow to a recurring failure or test the skill-performance wedge.
+- Adoption targets and budget in sections 6–7 remain hypotheses, not spend authorization. Release work, observed use, and meaningful model evidence come before growth or monetization. Keep the free local core independent.
+
+### Seven-day experiment after approved release
+
+Day 1: verify real installer copy and alias layouts on a disposable authorized project, and execute a harmless real agent activation. Day 2: install the starter workflow in one authorized foundry repository and measure setup time plus a deliberate change/recovery. Days 3–5: with approval, observe three independent maintainer attempts; record the existing alternative, first useful finding or duplicate result, and onboarding friction. Days 6–7: fix the most important reproduced issue or document why the existing alternative wins. Ask whether the check stays enabled. Record results before starting another feature cycle.
+
+An outcome report is not a finding, a test fixture is not an external user, and a green job is not unchanged skills. The durable goal is voluntary retained use and demonstrated task improvement.

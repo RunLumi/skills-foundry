@@ -50,3 +50,7 @@ This deliberately rejects even intentional skill changes until a maintainer revi
 ## No-lock checkout comparison
 
 Run `node tools/skillguard.mjs diff --against ../trusted-base --project ../candidate` with a reviewed checker. Add `--json` for a structured report. No lockfile creation or candidate execution. It compares every inventoried file and root; it reports first skill additions and last removals. Both inventories without SKILL.md are an unavailable comparison (exit 2). Exit 1 means drift, not necessarily a defect. See [CI integration](ci-integration.md) for the copy-ready advisory GitHub Actions workflow and its trust boundaries.
+
+## Human-readable PR summary
+
+Add `--markdown` to `diff` to produce a bounded review report. The report lists counts and prioritized paths in literal fenced blocks, never raw instructions. Entry points, other inventoried files, aliases and roots are separate categories. Exit codes are unchanged. At most 100 paths are shown; `--json` remains complete. The starter GitHub Actions workflow places the report in the job summary. Treat changed files as a review signal, not a confirmed defect. See [CI integration](ci-integration.md).

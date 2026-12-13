@@ -1,6 +1,6 @@
 {
   "name": "lumi-skills",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,6 +16,8 @@
     "eval:kit": "node scripts/eval-cli.mjs",
     "skillguard": "node tools/skillguard.mjs",
     "test:onboarding": "node --test test/skillguard-onboarding.test.mjs",
-    "test:compatibility": "node --test test/skillguard-aliases.test.mjs"
+    "test:compatibility": "node --test test/skillguard-aliases.test.mjs",
+    "check:instructions": "node scripts/check-agent-instructions.mjs",
+    "test:review": "node --test test/skillguard-report.test.mjs"
   }
 }

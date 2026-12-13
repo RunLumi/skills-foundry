@@ -11,10 +11,10 @@ A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at th
 **Review a skill change without changing your installer or creating a lockfile:**
 
 ```sh
-node tools/skillguard.mjs diff --against ../trusted-base --project ../candidate
+node tools/skillguard.mjs diff --against ../trusted-base --project ../candidate --markdown
 ```
 
-Use the reviewed checker from a trusted checkout. It compares all inventoried skill files across six supported project roots; exit 1 means a difference, not a security finding. See the [GitHub Actions starter](examples/github-actions/skill-review.yml) and [CI integration guide](docs/ci-integration.md) for first-use steps, JSON output and explicit trust limits.
+Use the reviewed checker from a trusted checkout. It compares all inventoried skill files across six supported project roots; exit 1 means a difference, not a security finding. The Markdown summary separates changed instructions, supporting files and aliases, with complete counts and a bounded path list. Use `--json` for full details. See the [GitHub Actions starter](examples/github-actions/skill-review.yml) and [CI integration guide](docs/ci-integration.md) for first-use steps, JSON output and explicit trust limits.
 
 **For a persistent reviewed lockfile:**
 

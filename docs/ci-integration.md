@@ -16,6 +16,8 @@ This is an incremental-value hypothesis: test whether this focused report makes 
 node tools/skillguard.mjs diff --against ../trusted-base --project ../candidate
 ```
 
+Use `--markdown` for a bounded, human-readable review report (also used by the GitHub Actions starter). It separates SKILL.md entrypoints, other inventoried files, canonical aliases and roots; names are printed in fenced literal blocks, never raw instruction contents. The default cap is 100 change entries with explicit truncation; counts are complete and `--json` provides the full result. These two output modes are mutually exclusive.
+
 Use `--json` for structured output (schemaVersion 1, physical skill counts, alias counts, added/removed roots, file identities and alias changes). The command writes no files and ignores both checkouts' lockfiles. Exit 0 = no inventoried drift; 1 = drift (including intended changes); 2 = error, unsupported layout or no SKILL.md in either inventory. Adding the first skill or removing the last one is reported as drift. No skill or companion file is executed. Review source before accepting changes.
 
 For a stable reviewed version over time, use the existing scan/init/check workflow in [SkillGuard](skillguard.md). A checked-in lock can record intentional baseline approvals. The no-lock diff instead answers "what changed between these two snapshots?"
@@ -26,7 +28,7 @@ Copy the reviewed CLI into your repository at tools/skillguard.mjs and land it o
 
 The example uses a read-only pull_request job, exact base SHA and proposed merge-result SHA in separate checkouts, no persisted credentials, no submodules or LFS, no candidate execution and no network inside SkillGuard. GitHub checkout and runtime setup themselves use normal network access. It runs the checker from the trusted base, not the candidate. It ignores a candidate-rewritten lockfile.
 
-**Advisory by default:** exit 1 produces an explicit warning for maintainer review; exit 2 fails the job. A green advisory job is not a statement that files were unchanged. A team may choose a strict unchanged-files policy by making exit 1 fail, with a separate reviewed process for intentional skill changes.
+**Advisory by default:** exit 0 publishes an unchanged report; exit 1 publishes a Markdown change report in the GitHub Actions job summary and an explicit warning for maintainer review; exit 2 publishes an unavailable summary and fails the job. The report does not execute candidate content or expose raw instructions. A green advisory job is not a statement that files were unchanged. A team may choose a strict unchanged-files policy by making exit 1 fail, with a separate reviewed process for intentional skill changes.
 
 **Trust boundary:** a workflow definition in a candidate PR can itself be changed. The starter is not an adversarial enforcement guarantee. For security-sensitive gates, have the workflow and checker controlled independently of the candidate (e.g. a protected, organization-required workflow or separate trusted CI) and run against the exact candidate revision. Protect workflow/checker changes with maintainer review; do not switch to pull_request_target to execute untrusted code. A base SHA is trusted only under the team's change-control policy. This tool does not inspect every repository path or agent configuration.
 
@@ -37,10 +39,10 @@ Supported fixed project-relative roots: .agents/skills, .claude/skills, .codex/s
 ## Verify our own implementation
 
 ```sh
-node --test test/skillguard-onboarding.test.mjs
+node --test test/skillguard-onboarding.test.mjs test/skillguard-report.test.mjs
 ```
 
-The integration test copies the actual first-party Lumi catalog into two temporary checkouts. It detects a deliberately edited instruction even after a candidate-controlled lock is refreshed, never runs a replaced candidate checker, restores the temporary file and confirms no drift. It also covers first skill addition, last skill removal, symlink failure and companion-file drift. This is internal dogfooding, not an external user result, actual agent activation test or security certification. CI runs it through npm test; the example workflow is provided for review and must still be exercised in a real target repository.
+The integration test copies the actual first-party Lumi catalog into two temporary checkouts. It detects a deliberately edited instruction even after a candidate-controlled lock is refreshed, never runs a replaced candidate checker, restores the temporary file and confirms no drift. It also covers first skill addition, last skill removal, symlink failure and companion-file drift. This is internal dogfooding, not an external user result, actual agent activation test or security certification. CI runs it through npm test; the report test executes the exact shell step extracted from the example workflow against actual catalog fixtures, verifying unchanged, drift, restoration and incomplete-scan handling. It does not exercise GitHub checkout itself or a real target repository; those remain launch gates.
 
 ## Give us a real failure
 

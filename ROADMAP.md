@@ -11,7 +11,9 @@ Read [strategy](docs/strategy.md), [execution plan](docs/execution-plan.md) and 
 - [x] Proposed no-lock two-checkout diff, GitHub Actions starter, and actual-catalog temporary-checkout integration test implemented.
 - [x] Initial PR #4 no-lock onboarding CI passed (78e63ae8; run 49142044930).
 - [x] Narrow canonical-alias support and v1/v2 lock regression tests proposed on the same PR, based on upstream installer source.
-- [ ] Verify new exact-head CI, review/merge, exercise copied workflow in a real authorized target repo and record incremental value.
+- [x] Restricted alias revision passed CI at 00000dc0 (49142393733).
+- [x] Single-source AGENTS/CLAUDE instructions, Markdown comparison, job summary and actual starter shell-step regression tests proposed.
+- [ ] Verify exact-head CI and review/merge; exercise copied workflow in a real authorized target repo and record incremental value.
 - [ ] D5/D6: observe external onboarding and fix highest-impact measured friction.
 - [ ] Gate 2: 5 external activations / 3 retained at day 14; 10 / 5 and 3 incremental findings at day 30.
 - [ ] Gate 3: complete genuine paired evaluation and separate held-out follow-up.

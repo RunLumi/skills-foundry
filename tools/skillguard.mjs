@@ -151,6 +151,53 @@ export function diffProjects(beforeProject,afterProject){
  check(beforeSkills+afterSkills>0,'No SKILL.md found in either supported inventory. No skill change verdict.');
  return {schemaVersion:1,beforeSkills,afterSkills,beforeAliases:(before.aliases??[]).length,afterAliases:(after.aliases??[]).length,...compareLocks(before,after)};
 }
+// Markdown reports contain only fixed labels, counts and inventoried paths.
+// Paths are kept inside fenced code blocks, never emitted as Markdown links,
+// headings, HTML, mentions or workflow commands. All paths come from a validated
+// inventory; no instruction bodies or reference contents are included.
+export function renderDiffMarkdown(result,{maxEntries=100}={}){
+ check(Number.isSafeInteger(maxEntries)&&maxEntries>=0&&maxEntries<=1000,'Invalid report entry limit');
+ const fence=String.fromCharCode(96).repeat(3);
+ const rows=[
+  ...result.added.map(x=>({kind:'+',path:x.path,type:'file'})),
+  ...result.removed.map(x=>({kind:'-',path:x.path,type:'file'})),
+  ...result.changed.map(x=>({kind:'~',path:x.path,type:'file'}))
+ ];
+ const entrypoints=rows.filter(x=>x.path.endsWith('/SKILL.md'));
+ const other=rows.filter(x=>!x.path.endsWith('/SKILL.md'));
+ const aliases=[
+  ...result.addedAliases.map(x=>'+ '+x.path+' -> '+x.target),
+  ...result.removedAliases.map(x=>'- '+x.path+' -> '+x.target),
+  ...result.changedAliases.map(x=>'~ '+x.path+' ('+x.before+' -> '+x.after+')')
+ ];
+ const roots=[...result.addedRoots.map(x=>'+ '+x),...result.removedRoots.map(x=>'- '+x)];
+ const sections=[
+  ['Skill entrypoints',entrypoints.map(x=>x.kind+' '+x.path)],
+  ['Other inventoried files',other.map(x=>x.kind+' '+x.path)],
+  ['Canonical aliases',aliases],['Skill roots',roots]
+ ];
+ const total=sections.reduce((n,s)=>n+s[1].length,0);
+ const lines=['## SkillGuard review','',
+  result.matches?'**No inventoried byte or path drift.**':'**Skill changes need review.**','',
+  '| Inventory | Base | Candidate |','|---|---:|---:|',
+  '| Physical skill folders | '+result.beforeSkills+' | '+result.afterSkills+' |',
+  '| Canonical aliases | '+result.beforeAliases+' | '+result.afterAliases+' |','',
+  '| Change | Count |','|---|---:|',
+  ...sections.map(([title,items])=>'| '+title+' | '+items.length+' |'),''];
+ if(!result.matches){
+  lines.push('Review changed instructions and supporting files using the normal source diff. Intentional changes are not necessarily defects.','');
+  let remaining=maxEntries,shown=0;
+  for(const [title,items] of sections){
+   if(!items.length||remaining===0)continue;
+   const selected=items.slice(0,remaining);remaining-=selected.length;shown+=selected.length;
+   lines.push('### '+title,'',fence+'text',...selected,fence,'');
+  }
+  if(shown<total)lines.push('Report limited to '+shown+' of '+total+' inventory changes. Run the same comparison with --json for the complete result.','');
+ }
+ lines.push('Scope: supported project-local skill roots only. This is an inventory comparison, not a security audit, actual agent activation test or permission verdict.','');
+ return lines.join('\n');
+}
+
 function printDiff(result){
  if(result.matches){console.log('SkillGuard: no byte or path drift. This is not a security verdict.');return;}
  for(const r of result.addedRoots)console.log('+ root '+r);
@@ -165,28 +212,32 @@ function printDiff(result){
 }
 function requireSkills(lock){check(skillPaths(lock).length>0,'No SKILL.md found in supported project roots. Refusing to certify an empty inventory.');}
 const json=v=>JSON.stringify(v,null,2)+'\n';
-function help(){console.log('Lumi SkillGuard | offline skill inventory\n\nUsage: node skillguard.mjs <scan|init|snapshot|check|diff> [--project DIR] [--baseline FILE] [--against DIR] [--json]\n\nscan       List skill folders and file hashes; no writes.\ninit       Create '+LOCK+' in the project; refuses overwrite.\nsnapshot   Print a candidate lock to stdout; review before replacing baseline.\ncheck      Compare all supported roots with the reviewed lock; exit 1 for drift.\ndiff       Compare two stable project checkouts directly; no lockfile required.\n\n--against DIR is required for diff (trusted base checkout).\n--baseline FILE is for check only (default: project/'+LOCK+').\n--json is for scan/check/diff. Exit 2 for errors, incomplete scans or no relevant skills.\nOnly direct relative same-name aliases to an independently scanned .agents/skills folder are accepted. Other symlinks are refused.\nNo networking, installation, execution, or safety certification.');}
+function help(){console.log('Lumi SkillGuard | offline skill inventory\n\nUsage: node skillguard.mjs <scan|init|snapshot|check|diff> [--project DIR] [--baseline FILE] [--against DIR] [--json|--markdown]\n\nscan       List skill folders and file hashes; no writes.\ninit       Create '+LOCK+' in the project; refuses overwrite.\nsnapshot   Print a candidate lock to stdout; review before replacing baseline.\ncheck      Compare all supported roots with the reviewed lock; exit 1 for drift.\ndiff       Compare two stable project checkouts directly; no lockfile required.\n\n--against DIR is required for diff (trusted base checkout).\n--baseline FILE is for check only (default: project/'+LOCK+').\n--json is for scan/check/diff. --markdown is for diff only (bounded review report). Exit 2 for errors, incomplete scans or no relevant skills.\nOnly direct relative same-name aliases to an independently scanned .agents/skills folder are accepted. Other symlinks are refused.\nNo networking, installation, execution, or safety certification.');}
 function parse(argv){
  if(!argv.length||argv[0]==='--help'||argv[0]==='-h')return {command:'help'};
  const [command,...args]=argv;
  check(['scan','init','snapshot','check','diff'].includes(command),'Unknown command: '+command);
- let project=process.cwd(),baseline,against,asJson=false;const seen=new Set();
+ let project=process.cwd(),baseline,against,asJson=false,asMarkdown=false;const seen=new Set();
  for(let i=0;i<args.length;i++){
   const option=args[i];check(!seen.has(option),'Duplicate option: '+option);seen.add(option);
   if(option==='--json'){asJson=true;continue;}
+  if(option==='--markdown'){asMarkdown=true;continue;}
   check(['--project','--baseline','--against'].includes(option)&&i+1<args.length&&!args[i+1].startsWith('--'),'Unknown option or missing value: '+option);
   const v=args[++i];if(option==='--project')project=v;else if(option==='--baseline')baseline=v;else against=v;
  }
  check(!baseline||command==='check','--baseline is only valid for check');
  check(!asJson||['scan','check','diff'].includes(command),'--json is only valid for scan/check/diff');
  check(command==='diff'?!!against:!against,'--against is required for diff and not valid elsewhere');
- return {command,project:realpathSync(resolve(project)),baseline,against,asJson};
+ check(!asMarkdown||command==='diff','--markdown is only valid for diff');
+ check(!(asJson&&asMarkdown),'Choose --json or --markdown, not both');
+ return {command,project:realpathSync(resolve(project)),baseline,against,asJson,asMarkdown};
 }
 export function main(argv=process.argv.slice(2)){
  const opts=parse(argv);if(opts.command==='help'){help();return 0;}
  if(opts.command==='diff'){
   const result=diffProjects(opts.against,opts.project);
   if(opts.asJson)process.stdout.write(json(result));
+  else if(opts.asMarkdown)process.stdout.write(renderDiffMarkdown(result));
   else {console.log('SkillGuard: '+result.beforeSkills+' → '+result.afterSkills+' physical skill folders (base → candidate); '+result.beforeAliases+' → '+result.afterAliases+' aliases.');printDiff(result);}
   return result.matches?0:1;
  }

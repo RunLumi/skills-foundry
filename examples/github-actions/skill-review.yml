@@ -33,10 +33,16 @@ jobs:
       - name: Compare skill files without executing candidate code
         shell: bash
         run: |
+          report="$RUNNER_TEMP/skillguard-review.md"
           set +e
-          node trusted-base/tools/skillguard.mjs diff --against trusted-base --project candidate
+          node trusted-base/tools/skillguard.mjs diff --against trusted-base --project candidate --markdown > "$report"
           status=$?
           set -e
+          if [ "$status" -eq 0 ] || [ "$status" -eq 1 ]; then
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '%s\n' '## SkillGuard review' '' '**Comparison unavailable.** Inspect the failed step; no unchanged-files verdict was produced.' >> "$GITHUB_STEP_SUMMARY"
+          fi
           case "$status" in
             0) echo "SkillGuard: no inventoried drift." ;;
             1) echo "::warning::Skill files changed. Inspect the report and review source before merging." ;;

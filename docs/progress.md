@@ -2,38 +2,31 @@
 
 Last checked 2026-12-14 from GitHub. Update only from observed evidence.
 
-| Item | State | Evidence / next action |
-|---|---|---|
-| Default branch | v0.8 + strategy merged; main CI passed | https://github.com/RunLumi/skills-foundry/commit/49b0f1ec3d9dac671b9069bda14f25e975018ed7 ; https://github.com/RunLumi/skills-foundry/actions/runs/49141491703 |
-| v0.9 Doctor/Review | Detached, not in main; previously declined branch update; no CI | https://github.com/RunLumi/skills-foundry/commit/93c6a414228317477118942453abf084c29b0163 ; leave separate for explicit review. |
-| No-lock onboarding | Initial PR #4 implementation passed CI; alias interoperability revision proposed, new exact-head CI pending | https://github.com/RunLumi/skills-foundry/actions/runs/49142044930 ; tools/skillguard.mjs diff, examples/github-actions/skill-review.yml, test/skillguard-onboarding.test.mjs. |
-| Public website | Deployment not verified | Authorized Cloudflare owner to verify route and actual revision. Inaccessibility of a retrieval tool is not proof the site is down. |
-| Installer interoperability | Source-derived POSIX alias topology supported in proposed revision; real installer and agent execution unverified | docs/installer-compatibility.md; test/skillguard-aliases.test.mjs. |
-| Actual agent installation | Unverified | Reproduce a harmless real install/activation and record versions/layout. |
-| Skill efficacy | Public cases exist; no verified independent model results | Run a genuine paired evaluation and held-out follow-up. |
-| External adoption | No verified activation or retention records available | Observe real target repository and independent first-use journeys. |
+| Item | Verified state / next action |
+|---|---|
+| Default branch | v0.8 + strategy merged, main CI passed: [49b0f1ec](https://github.com/RunLumi/skills-foundry/commit/49b0f1ec3d9dac671b9069bda14f25e975018ed7), [49141491703](https://github.com/RunLumi/skills-foundry/actions/runs/49141491703). |
+| PR #4 | No-lock comparison and restricted canonical aliases passed exact-head CI: [00000dc0](https://github.com/RunLumi/skills-foundry/commit/00000dc0f42fb6cd7151c5850b92baaadd64062b), [49142393733](https://github.com/RunLumi/skills-foundry/actions/runs/49142393733). Not merged at inspection. |
+| Current revision | Git symlink CLAUDE.md -> AGENTS.md, repository instruction check, Markdown comparison and actual starter shell-step regression tests proposed. New exact-head CI pending at authoring. |
+| Detached v0.9 | [93c6a414](https://github.com/RunLumi/skills-foundry/commit/93c6a414228317477118942453abf084c29b0163) remains separate; not in main, no verified CI. |
+| Production website | Deployment unverified; authorized owner must deploy approved revision and verify exact served commit. |
+| Actual installer/agent activation | Source-derived POSIX topology fixtures passed; actual upstream installer and agent execution unverified. Windows absolute junctions unsupported. |
+| Independent efficacy | Calibration/evaluation toolkit exists; no verified independent model results. |
+| External adoption | No verified independent activations, retention or incremental findings. |
 
-## This iteration
+## Decision
 
-- Prior strategy correctly prioritized release and real feedback; main is no longer at v0.1.
-- Reduce adoption cost: two-checkout comparison requires no lockfile. The existing trusted lock workflow is still available.
-- Added an advisory GitHub Actions starter and real-catalog temporary-checkout integration test with a candidate-controlled lock and checker, plus copy-layout failure guidance.
-- Tests are implementation evidence, not actual external adoption. The example has not yet run in a target repository. No claim that candidate-editable workflow definitions enforce an independent security boundary.
-- The previous detached v0.9 code remains separate; this proposal starts from merged main and does not apply it.
+Keep the quality-toolchain wedge narrow: one reviewed CLI, no-lock comparison, safe project-local interoperability, readable PR report and complete machine data. The report addresses an observed gap in the existing starter (raw console output rather than a job summary). Tests run the starter's exact shell step against the real catalog in disposable checkouts. This is internal engineering evidence, not evidence of external demand or a real GitHub installation. Do not count synthetic drift as an incremental user finding.
 
-## Active next action
+Use AGENTS.md as the single maintained instruction file; CLAUDE.md is a relative Git symlink. CI validates the Git mode and exact target, including working-tree resolution on POSIX.
 
-1. Verify exact-head CI and maintainer review of the proposed no-lock and narrow alias-support revision.
-2. With explicit authorization, select one existing skill-using repository and try the copy-ready workflow. Record real elapsed time, existing alternative, incremental finding (or none), unsupported layout and removal cost. Do not count the internal fixture as a pilot.
-3. Prioritize safe installer interoperability and actual agent activation if the real setup fails. Do not add features merely to increase scope.
-4. Verify production deployment, then run independent invitations and retention/evaluation gates from strategy.md.
+## Next observable actions
 
-Provisional limits remain 8 hours/week and US$50/month, not authorization to spend. No external outreach, other repository mutation, deployment, model calls or independent results claimed.
+1. Verify the proposed revision's exact-head CI and maintainers' review, then release the approved PR #4 baseline. Main-branch CI and live deployment are distinct checks.
+2. Reproduce real upstream installer copy and supported alias modes in a disposable authorized project, test harmless agent activation and record exact versions.
+3. Try the CI starter on one authorized foundry repository. Measure setup time, actual PR report, a deliberate change and recovery, and incremental value compared with normal Git diff/installer.
+4. Observe independent first-use attempts and record feedback/retention per measurement.md. Fix real friction; do not expand the platform without evidence.
+5. Run one genuine paired and held-out evaluation when task, model and evaluator are authorized. Publish only reviewed actual evidence.
 
-## Log template
+Provisional resource limits: eight hours/week and US$50/month, not spending authorization. No external repo modification, deployment, outreach or model run claimed by this update.
 
-Date | task ID | owner | approved scope | source revision | commands/evidence link | observed result | limitations | next action/blocker.
-
-## Interoperability decision (2026-12-14)
-
-Inspected vercel-labs/skills v1.10.1 source (71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862): POSIX installer aliases are relative, Windows junctions absolute. Added bounded direct canonical alias recording without traversal and v1/v2 lock tests; no actual upstream install was run. Existing copy mode remains compatible. Unsupported aliases remain errors. No changes to other repositories, production deployment or outreach. Current task is to verify this revision and run a real user pilot, not invent adoption evidence.
+Log format: date | task ID | owner | approved scope | revision | evidence | observed outcome | limitations | next action/blocker.
