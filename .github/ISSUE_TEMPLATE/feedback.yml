@@ -1,0 +1,36 @@
+name: Skill experience or usability feedback
+description: Tell us where discovery, inspection, installation or evaluation helped or failed.
+title: "[Feedback]: "
+body:
+  - type: dropdown
+    id: journey
+    attributes:
+      label: Which journey?
+      options:
+        - Discover a skill
+        - Inspect or download a skill
+        - Install in my agent
+        - Create or submit a skill
+        - Evaluate a skill
+        - Accessibility or performance
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      description: Describe the goal, what you tried, actual result and expected result. Include the skill slug and exact agent version if relevant. Do not include secrets or private data.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source identity or page URL (optional)
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I have removed credentials and private information.
+          required: true

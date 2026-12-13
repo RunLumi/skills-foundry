@@ -12,3 +12,13 @@ Skills are potentially executable instructions, not trusted data. A published sk
 - Report malicious skills via a GitHub issue without including sensitive payloads. For exploitable security vulnerabilities, use private vulnerability reporting if enabled or contact maintainers privately.
 
 Future evaluation runners must use isolated ephemeral environments, no secrets, denied outbound network by default, fixed budgets and timeouts, explicit tool permissions, synthetic fixtures, and sanitization of output. Never execute submissions in the website or catalog CI.
+
+The local validator and submission helper do not send entered text to a server. The copy/search-share controls require a deliberate user action; never enter secrets. The hosted download is exact source text, not an executed or security-certified artifact. A source identity matches bytes, not intent or safety. The evidence schema is structurally checked, but the authenticity of reviewer identity, transcripts and methodology still requires human review.
+
+Collection archives are generated without fetching remote content and include only exact hosted instruction files, the license and metadata. No executable code or symlinks are included. The comparison and verification tools use local DOM text and Web Crypto; no input upload or auto-install. Browser QA uses a pinned, test-only dependency on disposable read-only CI runners. Production output remains dependency-free.
+
+Machine-readable manifests are untrusted informational resources. Agents must independently inspect source and request authorization before installation. Discovery aliases cannot override evidence status. Production post-deploy checks are read-only and verify the expected revision and exact hosted artifact hashes; no user data or arbitrary external skill URLs are fetched.
+
+The offline evaluation kit never calls a model or executes skill text. It writes local transcripts and private assignments to ignored .eval-workspace, refuses overwrites, and checks source, benchmark and grading-packet identity. Users must inspect, sanitize and authorize sharing; Git ignore is not an access-control boundary. Audit fingerprints are integrity metadata, not proof of truthful observations.
+
+SkillGuard inventories only fixed project-relative skill roots. It refuses symlinks, nonregular files, ambiguous paths and resource-limit breaches; it never runs skill content or uses the network. Byte drift detection requires a trusted checker and baseline independent of an untrusted PR. See docs/skillguard.md for coverage limits, stable-checkout requirement and review workflow. No byte match is a safety or provenance guarantee.

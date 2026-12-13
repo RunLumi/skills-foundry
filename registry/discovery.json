@@ -1,0 +1,111 @@
+{
+  "api-contract-review": {
+    "aliases": [
+      "OpenAPI",
+      "Swagger",
+      "API diff",
+      "breaking changes",
+      "backward compatibility",
+      "REST contract"
+    ],
+    "example": "Compare two OpenAPI specifications and identify client-breaking changes."
+  },
+  "release-readiness": {
+    "aliases": [
+      "production readiness",
+      "release gate",
+      "go no go",
+      "deployment review",
+      "rollback",
+      "ship checklist"
+    ],
+    "example": "Review a release candidate and decide whether the available evidence supports shipping."
+  },
+  "test-quality-review": {
+    "aliases": [
+      "mutation testing",
+      "test coverage",
+      "unit tests",
+      "test audit",
+      "weak assertions",
+      "regression tests"
+    ],
+    "example": "Find important defects that the existing test suite would fail to catch."
+  },
+  "seo-geo-review": {
+    "aliases": [
+      "search optimization",
+      "AI search",
+      "indexability",
+      "technical SEO",
+      "canonical URLs",
+      "discoverability"
+    ],
+    "example": "Audit a website for concrete search discoverability problems."
+  },
+  "research-claim-review": {
+    "aliases": [
+      "fact check",
+      "evidence review",
+      "scientific claims",
+      "source verification",
+      "critical appraisal",
+      "relative risk"
+    ],
+    "example": "Trace a scientific or business claim to its primary evidence and identify uncertainty."
+  },
+  "incident-analysis": {
+    "aliases": [
+      "incident postmortem",
+      "root cause analysis",
+      "SRE",
+      "outage review",
+      "incident retrospective"
+    ],
+    "example": "Use redacted incident logs and metrics to separate triggering changes from contributing conditions."
+  },
+  "security-change-review": {
+    "aliases": [
+      "security code review",
+      "authorization review",
+      "IDOR",
+      "SSRF prevention",
+      "least privilege",
+      "threat model"
+    ],
+    "example": "Review a pull request that adds an API endpoint and identify missing access-control checks."
+  },
+  "accessibility-review": {
+    "aliases": [
+      "WCAG audit",
+      "a11y",
+      "keyboard navigation",
+      "screen reader",
+      "accessible UI",
+      "contrast review"
+    ],
+    "example": "Inspect a form for keyboard, label, focus and contrast problems using supplied HTML."
+  },
+  "localization-quality-review": {
+    "aliases": [
+      "i18n QA",
+      "l10n review",
+      "translation QA",
+      "RTL layout",
+      "pluralization",
+      "localization testing"
+    ],
+    "example": "Compare locale resources and find missing keys, broken placeholders and layout risks."
+  },
+  "market-validation-plan": {
+    "aliases": [
+      "customer discovery",
+      "founder-led sales",
+      "product validation",
+      "willingness to pay",
+      "paid pilot",
+      "GTM experiment"
+    ],
+    "example": "Design a seven-day experiment to test whether a narrowly defined customer will pay for a workflow improvement."
+  }
+}

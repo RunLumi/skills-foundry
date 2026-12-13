@@ -1,9 +1,11 @@
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,sep,extname} from 'node:path';
+import {securityHeaders} from './headers.mjs';
 const root=resolve('dist');
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.xml':'application/xml'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.xml':'application/xml','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.zip':'application/zip'};
 createServer(async(req,res)=>{
+  for(const [name,value] of Object.entries(securityHeaders))res.setHeader(name,value);
   try{
     const url=new URL(req.url,'http://localhost');
     if(url.pathname==='/skills'){res.writeHead(308,{Location:'/skills/'});return res.end();}

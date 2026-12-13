@@ -73,5 +73,80 @@
       "type": "hosted"
     },
     "review": "unreviewed"
+  },
+  {
+    "slug": "incident-analysis",
+    "name": "Incident Analysis",
+    "description": "Build an evidence-backed incident timeline and identify proportionate corrective actions.",
+    "category": "engineering",
+    "author": "RunLumi",
+    "license": "MIT",
+    "permissions": [
+      "Read supplied incident timelines, metrics and logs"
+    ],
+    "source": {
+      "type": "hosted"
+    },
+    "review": "unreviewed"
+  },
+  {
+    "slug": "security-change-review",
+    "name": "Security Change Review",
+    "description": "Inspect a proposed software change for authorization, data exposure and trust boundary risks.",
+    "category": "engineering",
+    "author": "RunLumi",
+    "license": "MIT",
+    "permissions": [
+      "Read supplied code diffs and threat model"
+    ],
+    "source": {
+      "type": "hosted"
+    },
+    "review": "unreviewed"
+  },
+  {
+    "slug": "accessibility-review",
+    "name": "Accessibility Review",
+    "description": "Review a user interface for concrete accessibility barriers and testable fixes.",
+    "category": "design",
+    "author": "RunLumi",
+    "license": "MIT",
+    "permissions": [
+      "Read supplied interface screenshots, HTML and test results"
+    ],
+    "source": {
+      "type": "hosted"
+    },
+    "review": "unreviewed"
+  },
+  {
+    "slug": "localization-quality-review",
+    "name": "Localization Quality Review",
+    "description": "Inspect localized UI strings and layouts for translation, formatting and usability defects.",
+    "category": "design",
+    "author": "RunLumi",
+    "license": "MIT",
+    "permissions": [
+      "Read supplied locale resources, screenshots and formatting requirements"
+    ],
+    "source": {
+      "type": "hosted"
+    },
+    "review": "unreviewed"
+  },
+  {
+    "slug": "market-validation-plan",
+    "name": "Market Validation Plan",
+    "description": "Turn a product hypothesis into a low-cost customer validation experiment with clear stop conditions.",
+    "category": "growth",
+    "author": "RunLumi",
+    "license": "MIT",
+    "permissions": [
+      "Read supplied product assumptions and customer research"
+    ],
+    "source": {
+      "type": "hosted"
+    },
+    "review": "unreviewed"
   }
 ]

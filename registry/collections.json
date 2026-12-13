@@ -1,0 +1,51 @@
+[
+  {
+    "slug": "ship-reliable-software",
+    "title": "Ship reliable software",
+    "description": "Review API compatibility, test quality and release readiness before shipping.",
+    "skills": [
+      "api-contract-review",
+      "test-quality-review",
+      "release-readiness"
+    ]
+  },
+  {
+    "slug": "evidence-first-research",
+    "title": "Research with evidence",
+    "description": "Trace claims to sources and distinguish observed facts from search assumptions.",
+    "skills": [
+      "research-claim-review",
+      "seo-geo-review"
+    ]
+  },
+  {
+    "slug": "engineering-resilience",
+    "title": "Engineer for resilience",
+    "description": "Review security boundaries, investigate incidents and check release readiness.",
+    "skills": [
+      "security-change-review",
+      "incident-analysis",
+      "release-readiness"
+    ]
+  },
+  {
+    "slug": "accessible-global-products",
+    "title": "Build accessible global products",
+    "description": "Find accessibility and localization barriers before releasing multilingual interfaces.",
+    "skills": [
+      "accessibility-review",
+      "localization-quality-review",
+      "release-readiness"
+    ]
+  },
+  {
+    "slug": "validate-and-grow",
+    "title": "Validate and grow a product",
+    "description": "Test willingness to pay, verify assumptions and improve discoverability using evidence.",
+    "skills": [
+      "market-validation-plan",
+      "research-claim-review",
+      "seo-geo-review"
+    ]
+  }
+]
