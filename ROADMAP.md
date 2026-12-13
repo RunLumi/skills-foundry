@@ -38,7 +38,17 @@
 - [x] Local file fingerprint verification and descriptive side-by-side comparison; no efficacy rankings.
 - [x] Browser smoke suite configured for core interactions, downloads, CSP, mobile/desktop overflow and no external requests.
 - [x] Launch checklist and seven-day contributor experiment documented.
-- [ ] Verify v0.4 unit and browser CI; perform human visual and keyboard QA, deployment, and external feedback.
+- [x] v0.4 validation, unit/build and Playwright browser CI passed (be09d2be, run 49138623253).
+- [ ] Human visual/assistive-technology QA, live deployment and external feedback.
+
+## Registry v0.5 — Agent-native discovery and launch verification
+
+- [x] Ranked task-intent search, evidence filters, keyboard shortcut and example tasks.
+- [x] Per-skill JSON manifests, exact artifact metadata and agent integration guide.
+- [x] Read-only deployment verification with expected commit SHA, status/media-type/canonical/CSP checks and artifact hashes.
+- [x] Feedback issue template, hosted license consistency and expanded automated tests.
+- [ ] Verify v0.5 CI, authorized production deployment and real contributor journeys.
+- [ ] Avoid further speculative platform expansion until external use and evidence are collected.
 
 ## Phase 1 — Real feedback
 

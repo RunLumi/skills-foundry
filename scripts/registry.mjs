@@ -32,6 +32,7 @@ export function validateRegistry(entries) {
     const s=e.source;
     if (!s || !['hosted','external'].includes(s.type)) throw Error(e.slug+': invalid source');
     if (!exactKeys(s,s.type==='hosted'?['type']:['type','repository','revision','path'])) throw Error(e.slug+': unknown source fields');
+    if(s.type==='hosted'&&e.license!=='MIT')throw Error(e.slug+': hosted skills must use the repository MIT license');
     if (s.type==='external') {
       if (typeof s.repository !== 'string' || !repoPattern.test(s.repository) || s.repository.split('/').some(x=>x==='.'||x==='..')) throw Error(e.slug+': invalid repository');
       if (typeof s.revision !== 'string' || !revisionPattern.test(s.revision)) throw Error(e.slug+': invalid revision');

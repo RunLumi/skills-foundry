@@ -28,6 +28,11 @@ test('static build has valid local links, canonical URLs, exact downloads and no
  }
  for(const e of catalog.skills){
   assert.ok(e.sourceKey);
+  assert.equal(e.manifestUrl,origin+'skill/'+e.slug+'/manifest.json');
+  const manifest=JSON.parse(read('skill/'+e.slug+'/manifest.json'));
+  assert.equal(manifest.slug,e.slug);assert.equal(manifest.source.key,e.sourceKey);
+  assert.equal(manifest.evidence.status,e.evidence.status);
+  if(e.source.type==='hosted')assert.equal(manifest.artifact.sha256,e.sourceKey.slice(7));else assert.equal(manifest.artifact,null);
   if(e.source.type==='hosted'){
    const download=readFileSync(file('download/'+e.slug+'/SKILL.txt'));
    assert.equal('sha256:'+createHash('sha256').update(download).digest('hex'),e.sourceKey);
@@ -48,6 +53,8 @@ test('static build has valid local links, canonical URLs, exact downloads and no
   for(const item of manifest.skills)assert.equal(item.sourceKey,catalog.skills.find(e=>e.slug===item.slug).sourceKey);
   if(manifest.skills.some(s=>s.includedPath))assert.ok(existsSync('dist/collections/'+c.slug+'/skills.zip'));
  }
+ assert.ok(read('agent-guide/index.html').includes('Discover → inspect → retrieve → approve'));
+ assert.ok(read('index.html').includes('evidence-filter'));
  assert.ok(read('compare/index.html').includes('compare-root'));
  assert.ok(read('verify/index.html').includes('verify-file'));
  assert.ok(read('create/index.html').includes('Prepare files'));

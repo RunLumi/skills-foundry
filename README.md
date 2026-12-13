@@ -13,7 +13,8 @@ A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at th
 - Local SKILL.md validator, skill creation studio, nomination helper and manual paired-evaluation recorder: no accounts, no uploads.
 - Downloadable, version-matched evaluation task packets and reviewable evidence drafts.
 - Five public calibration benchmark suites (15 cases), paired trial schema and evidence pages. No measured effectiveness claims yet.
-- Machine-readable catalog, benchmark definitions and llms.txt for straightforward discovery.
+- Ranked task-intent search, evidence filters, individual machine-readable skill manifests, benchmark definitions and llms.txt for human and agent discovery.
+- Read-only deployment smoke checker and explicit agent integration guide.
 - Portable collection ZIPs and manifests with exact hosted bytes, local SHA-256 file verification, and side-by-side skill comparison.
 - A dependency-free production build, Node tests, optional Playwright browser checks, and Cloudflare Workers static-assets deployment configuration.
 
@@ -54,3 +55,7 @@ Repository code and first-party skills: MIT. External skills retain their own li
 ## Browser QA
 
 Run `npm install --no-save --ignore-scripts --package-lock=false playwright@1.65.0`, `npx playwright install chromium`, then `node scripts/browser-check.mjs`. GitHub CI runs the same smoke checks with Chromium dependencies installed. The driver is test-only; the site has no runtime dependency. See [launch checklist](docs/launch.md).
+
+## Agent integration and launch
+
+See [Agent integration](docs/agent-integration.md) and [deployment](docs/deployment.md). After authorized deployment, run `npm run check:deployment -- https://runlumi.app/skills/ <full-commit-sha>` to verify the actual served release and hosted bytes.

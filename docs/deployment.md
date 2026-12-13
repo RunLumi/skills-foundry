@@ -13,3 +13,7 @@ npx wrangler@latest deploy
 Pin the tested Wrangler release before adding production CI. Set GITHUB_SHA to the deployed commit if building outside GitHub Actions. Do not expose credentials in the repo. Configure any Cloudflare tokens with minimal zone/worker permissions. The repository does not contain credentials or automatic production deployment.
 
 After deploy, verify /skills redirects or resolves to /skills/, skill pages and assets load, unknown URLs return 404, canonical tags match HTTPS URLs, /skills/sitemap.xml and /skills/catalog.json are valid, and no duplicate workers.dev hostname is indexed. Add the section sitemap to the root sitemap index. Root website owns robots.txt. Shared domain origin does not isolate storage or privileges; never store secrets in the catalog.
+
+## Read-only post-deployment gate
+
+After an authorized deployment, run `npm run check:deployment -- https://runlumi.app/skills/ <full-deployed-commit-sha>`. The checker verifies the exact path, canonical homepage and skill pages, CSS and JSON media types, CSP, 404, sitemap, manifest identity, deployed revision and every hosted artifact hash. It does not change DNS, deploy, install skills or execute submitted code. CI exercises the same checker against the local preview; that is not a production verification. Check root sitemap indexing and alternate hostname behavior separately. The production checker intentionally fails without an expected commit SHA.

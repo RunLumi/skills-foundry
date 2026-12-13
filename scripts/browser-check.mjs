@@ -3,6 +3,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
+import {checkDeployment} from './check-deployment.mjs';
 const origin='http://127.0.0.1:4173',base=origin+'/skills/';
 execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'inherit'});
 const server=spawn(process.execPath,['scripts/preview.mjs'],{stdio:'inherit'});
@@ -11,6 +12,8 @@ try{
  let ready=false;
  for(let i=0;i<60;i++){try{if((await fetch(base)).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,200));}
  assert.ok(ready,'Preview server failed to start');
+ const deployment=await checkDeployment(base);
+ assert.ok(deployment.checks>10);
  browser=await chromium.launch();
  const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});
  const errors=[],external=[];
@@ -27,9 +30,15 @@ try{
  const catalog=JSON.parse(readFileSync('dist/catalog.json','utf8')),skills=catalog.skills;
  const first=skills.find(e=>e.source.type==='hosted'),second=skills.find(e=>e.slug!==first.slug);
  await goto('');
+ await page.keyboard.press('Tab');assert.equal(await page.locator(':focus').getAttribute('class'),'skip');
+ await page.keyboard.press('Enter');assert.equal(await page.locator(':focus').getAttribute('id'),'content');
+ await page.keyboard.press('/');assert.equal(await page.locator(':focus').getAttribute('id'),'search');
+ await page.locator('#search').fill('swagger');assert.equal(await page.locator('#catalog-grid [data-card]:visible').first().getAttribute('data-slug'),'api-contract-review');
  await page.locator('#search').fill('unlikely-unique-no-match-123');await visible('#empty');assert.match(await page.locator('#count').textContent(),/^0 skills/);
  await page.locator('#reset').click();assert.equal(await page.locator('#search').inputValue(),'');
  await page.locator('#search').fill(first.name);assert.ok(await page.locator('[data-card]:visible').count()>=1);
+ await page.locator('#evidence-filter').selectOption('unreviewed');assert.ok(await page.locator('#count').textContent());
+ await page.locator('#reset').click();assert.equal(await page.locator('#evidence-filter').inputValue(),'');
  await goto('compare/?a='+first.slug+'&b='+second.slug);await visible('#compare-output table');assert.ok((await page.locator('#compare-output').textContent()).includes(first.name));
  await page.locator('#compare-right').selectOption(first.slug);assert.match(await page.locator('#compare-status').textContent(),/different/);
  await goto('verify/?sha='+first.sourceKey);

@@ -1,0 +1,57 @@
+{
+  "api-contract-review": {
+    "aliases": [
+      "OpenAPI",
+      "Swagger",
+      "API diff",
+      "breaking changes",
+      "backward compatibility",
+      "REST contract"
+    ],
+    "example": "Compare two OpenAPI specifications and identify client-breaking changes."
+  },
+  "release-readiness": {
+    "aliases": [
+      "production readiness",
+      "release gate",
+      "go no go",
+      "deployment review",
+      "rollback",
+      "ship checklist"
+    ],
+    "example": "Review a release candidate and decide whether the available evidence supports shipping."
+  },
+  "test-quality-review": {
+    "aliases": [
+      "mutation testing",
+      "test coverage",
+      "unit tests",
+      "test audit",
+      "weak assertions",
+      "regression tests"
+    ],
+    "example": "Find important defects that the existing test suite would fail to catch."
+  },
+  "seo-geo-review": {
+    "aliases": [
+      "search optimization",
+      "AI search",
+      "indexability",
+      "technical SEO",
+      "canonical URLs",
+      "discoverability"
+    ],
+    "example": "Audit a website for concrete search discoverability problems."
+  },
+  "research-claim-review": {
+    "aliases": [
+      "fact check",
+      "evidence review",
+      "scientific claims",
+      "source verification",
+      "critical appraisal",
+      "relative risk"
+    ],
+    "example": "Trace a scientific or business claim to its primary evidence and identify uncertainty."
+  }
+}
