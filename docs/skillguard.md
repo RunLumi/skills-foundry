@@ -14,7 +14,7 @@ node tools/skillguard.mjs check
 
 Review every skill and companion file before committing lumi-skills.lock.json. Init refuses to overwrite an existing lock or bless a project with no SKILL.md. A snapshot records existing bytes, not their safety.
 
-Scan covers these fixed project-relative directories, if present: .agents/skills, .claude/skills, .codex/skills, .cursor/skills, .github/skills, skills. All regular files recursively below those roots are hashed (including scripts, references, assets and hidden files). Missing roots are recorded by absence. No global home-directory scanning, automatic discovery of other agent paths, external references or symlink following.
+Scan covers these fixed project-relative directories, if present: .agents/skills, .claude/skills, .codex/skills, .cursor/skills, .github/skills, skills. All regular files recursively below those roots are hashed (including scripts, references, assets and hidden files). Missing roots are recorded by absence. No global home-directory scanning, automatic discovery of other agent paths, external references or symlink traversal. A narrowly defined direct project-local alias to .agents/skills may be recorded without following it; see [installer compatibility](installer-compatibility.md).
 
 Use --project DIR to select another project. Scan and check support --json for automation. Check exits 0 if unchanged, 1 on drift, 2 for errors. A missing or invalid lock fails closed. Scan can report an empty inventory without claiming it is protected.
 
@@ -43,7 +43,7 @@ This deliberately rejects even intentional skill changes until a maintainer revi
 
 - Detects byte and path drift within supported roots; includes additions, deletions and nested file edits. Does not establish provenance, license, safe behavior, capability enforcement, semantic equivalence, or whether an agent actually loads those folders.
 - Does not cover global skills, alternate/custom roots, agent configuration outside the roots, executable bits, empty nested folders, runtime dependencies, network-fetched content, filesystem permissions or transitive effects. Scan on a stable checkout, not concurrently with untrusted writers; this is not a hardened filesystem sandbox.
-- Refuses symlinks (including ancestors of skill roots), nonregular files, nonportable paths, case collisions, excessive depth, 10,000 files/directories, 8 MiB per file, or 64 MiB total. A failed scan does not produce a valid baseline.
+- Refuses symlinks other than the exact supported canonical alias (including ancestors of skill roots), nonregular files, nonportable paths, case collisions, excessive depth, 10,000 files/directories, 8 MiB per file, or 64 MiB total. A failed scan does not produce a valid baseline.
 - The lock contains relative paths, sizes and hashes, not file contents. Review metadata before sharing; even hashes can disclose low-entropy content. Do not place secrets in skill directories.
 - No dependency on a specific skill marketplace. It can protect locally installed, vendored, or team-authored skills so long as they are in supported folders.
 

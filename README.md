@@ -26,7 +26,7 @@ node tools/skillguard.mjs init
 node tools/skillguard.mjs check
 ```
 
-Requires Node 22+. Review source and baseline before trusting it. Current CLI covers six project-relative roots and refuses symlinks; it is not a sandbox, runtime compatibility test or security certification. For a trusted-base CI workflow and known limits, read [SkillGuard](docs/skillguard.md). Existing installers and security scanners remain complementary. No account or registry dependency.
+Requires Node 22+. Review source and baseline before trusting it. Current CLI covers six project-relative roots, including a restricted project-local canonical alias layout; other symlinks are refused (see [installer compatibility](docs/installer-compatibility.md)); it is not a sandbox, runtime compatibility test or security certification. For a trusted-base CI workflow and known limits, read [SkillGuard](docs/skillguard.md). Existing installers and security scanners remain complementary. No account or registry dependency.
 
 ## What is here
 

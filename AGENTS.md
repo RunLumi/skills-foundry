@@ -53,3 +53,7 @@ If approval, credentials, independent feedback or a real evaluation is missing, 
 ## First-use contract
 
 Start users with a no-lock, read-only comparison of two stable checkouts; offer persistent lockfiles only where they help the workflow. Maintain [CI integration](docs/ci-integration.md), the reviewed starter and its internal real-catalog integration test. Distinguish advisory reporting from a protected, independent enforcement gate. The next adoption test is an actual skill-using repository outside this catalog: compare against its current Git diff/installer workflow, record time and incremental value, and fix only reproduced friction. Do not call a synthetic drift test an external finding.
+
+## Installer interoperability contract
+
+Use the exact supported alias topology in [installer compatibility](docs/installer-compatibility.md), not arbitrary symlink resolution. Inspect pinned upstream source before changing path behavior. Record direct same-name canonical aliases without traversing them, validate independently scanned entrypoint and companion bytes, preserve v1 locks, report alias drift, reject all other symlinks and incomplete scans. Separate source-derived fixtures, actual installer runs, actual agent activation and external retention. The next release must earn its place in one real maintainer workflow; no more speculative CLI subcommands before that test.

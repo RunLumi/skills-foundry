@@ -83,7 +83,7 @@ test('unsupported candidate layouts fail closed with actionable guidance',{skip:
  mkdirSync(join(w.candidate,'skills'));
  symlinkSync(join(w.base,'skills/example'),join(w.candidate,'skills/example'),'dir');
  const result=w.diff('--json');assert.equal(result.status,2);
- assert.match(result.stderr,/Symlink refused/);assert.match(result.stderr,/project-local copy/);
+ assert.match(result.stderr,/Symlink refused/);assert.match(result.stderr,/reviewed copy layout/);
  assert.equal(result.stdout,'');
 });
 test('diff is deterministic, checks all roots and does not read unrelated files',t=>{

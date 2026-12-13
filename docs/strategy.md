@@ -58,7 +58,7 @@ Single standalone offline CLI initially; website at /skills/ as an independent s
 
 ## 4. Critical product gap: common installation layouts
 
-The current SkillGuard intentionally refuses symlinks, including common aliases created by some existing installers. This is a genuine adoption blocker, not a reason to loosen filesystem safety. Before expanding features:
+The released v0.8 SkillGuard refuses symlinks, including common aliases created by existing installers. Upstream skills v1.10.1 source confirms POSIX relative canonical aliases and Windows absolute junctions. The current PR proposes the smallest safe interoperability change: record direct same-name relative aliases into the already scanned canonical root without following them. All other layouts fail closed. See installer-compatibility.md. This is source-derived compatibility work, not verified adoption. Before expanding features:
 
 - Collect fixtures from current supported installer copy and symlink modes, with explicit version and OS.
 - Keep default fail-closed; provide a useful diagnostic and safe supported copy-mode workflow.
@@ -97,3 +97,7 @@ The north star is retained independent use with demonstrated incremental utility
 The v0.8 baseline and prior strategy are now merged; main CI passed at 49b0f1ec. The next implementation proposal removes lockfile creation from the initial change-review journey. One reviewed CLI file plus two stable checkouts should be sufficient to see the full skill inventory diff. Keep the existing persistent lock workflow optional. Provide a copy-ready advisory PR report and a separate explicit enforcement design; a candidate-editable workflow must not be sold as an independent security control.
 
 Compare this new journey against normal Git diff and the existing installer in an observed repository. The success threshold is a useful finding or meaningfully faster scoped review in a real task, with setup under ten minutes and no unwanted code execution or data upload. A real retained user, not the number of CLI commands, determines the next investment.
+
+## 9. Release discipline: one useful wedge, then real feedback
+
+PR #4's initial no-lock checkout comparison passed CI (49142044930). Extend the same review with a restricted canonical-alias compatibility fix and negative tests; do not build a separate product or another installer. The next evidence gate is real copy and symlink installations in a disposable authorized project, not another synthetic benchmark or broad feature list. Compare time, report quality and missed issues against the existing installer and Git diff. If the substitute is already sufficient, focus on measured task outcomes rather than widening the inventory tool. Preserve the existing retention thresholds and free local core.

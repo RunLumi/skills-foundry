@@ -16,7 +16,7 @@ This is an incremental-value hypothesis: test whether this focused report makes 
 node tools/skillguard.mjs diff --against ../trusted-base --project ../candidate
 ```
 
-Use `--json` for structured output (schemaVersion 1, skill counts, added/removed roots and file identities). The command writes no files and ignores both checkouts' lockfiles. Exit 0 = no inventoried drift; 1 = drift (including intended changes); 2 = error, unsupported layout or no SKILL.md in either inventory. Adding the first skill or removing the last one is reported as drift. No skill or companion file is executed. Review source before accepting changes.
+Use `--json` for structured output (schemaVersion 1, physical skill counts, alias counts, added/removed roots, file identities and alias changes). The command writes no files and ignores both checkouts' lockfiles. Exit 0 = no inventoried drift; 1 = drift (including intended changes); 2 = error, unsupported layout or no SKILL.md in either inventory. Adding the first skill or removing the last one is reported as drift. No skill or companion file is executed. Review source before accepting changes.
 
 For a stable reviewed version over time, use the existing scan/init/check workflow in [SkillGuard](skillguard.md). A checked-in lock can record intentional baseline approvals. The no-lock diff instead answers "what changed between these two snapshots?"
 
@@ -32,7 +32,7 @@ The example uses a read-only pull_request job, exact base SHA and proposed merge
 
 ## Layout limitations
 
-Supported fixed project-relative roots: .agents/skills, .claude/skills, .codex/skills, .cursor/skills, .github/skills, skills. Symlinks, unsafe paths, nonregular files, large inventories and incomplete scans are rejected; global skills, other directories, executable bits and runtime dependencies are not checked. Some installers create symlinked layouts; choose a supported, explicitly reviewed project-local copy layout when available. Never blindly dereference untrusted links. Actual agent loading must be tested separately.
+Supported fixed project-relative roots: .agents/skills, .claude/skills, .codex/skills, .cursor/skills, .github/skills, skills. Only exact direct same-name relative aliases into the independently scanned .agents/skills root are accepted; other symlinks, unsafe paths, nonregular files and incomplete scans are rejected. Global skills, other directories, executable bits and runtime dependencies are not checked. Use a reviewed project-local copy layout when the installed topology is unsupported. No link traversal. See [installer compatibility](installer-compatibility.md). Actual agent loading must be tested separately.
 
 ## Verify our own implementation
 

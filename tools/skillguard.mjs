@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Lumi SkillGuard: offline inventory and integrity checks. No skill execution.
 // MIT license: https://github.com/RunLumi/skills-foundry/blob/main/LICENSE
-import {constants,openSync,closeSync,fstatSync,readSync,lstatSync,readdirSync,realpathSync,writeFileSync} from 'node:fs';
+import {constants,openSync,closeSync,fstatSync,readSync,lstatSync,readdirSync,readlinkSync,realpathSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
@@ -16,6 +16,17 @@ const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).
 // Intentionally reject ambiguous, nonportable paths rather than silently skip.
 const safeSegment=s=>typeof s==='string'&&s.length>0&&s.length<=255&&s!=='.'&&s!=='..'&&!/[\/\\:\x00-\x1f\x7f<>|"*?]/.test(s)&&!/[. ]$/.test(s)&&! /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(s)&&s===s.normalize('NFC');
 const safePath=p=>typeof p==='string'&&p.length<=1024&&p.split('/').every(safeSegment);
+// The ONLY accepted symbolic-link topology is a direct, same-name alias
+// from a supported agent root into the independently scanned canonical root.
+// Never traverse an alias, normalize an arbitrary target, or read its contents.
+const aliasRoots=new Set(['.claude/skills','.codex/skills','.cursor/skills','.github/skills']);
+function aliasShape(path){
+ if(!safePath(path))return null;
+ const parts=path.split('/'),root=parts.slice(0,2).join('/');
+ if(parts.length!==3||!aliasRoots.has(root))return null;
+ const canonical='.agents/skills/'+parts[2];
+ return {root,canonical,target:'../../'+canonical};
+}
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 function statMaybe(p){try{return lstatSync(p);}catch(e){if(e.code==='ENOENT')return null;throw e;}}
 function readRegular(path,max,expected){
@@ -45,7 +56,7 @@ function rootDirectory(project,relative){
 export function scanProject(project=process.cwd()){
  const base=realpathSync(resolve(project));
  check(lstatSync(base).isDirectory(),'Project must be a directory');
- const roots=[],files=[],seen=new Set();let total=0,dirs=0;
+ const roots=[],files=[],aliases=[],seen=new Set();let total=0,dirs=0;
  function walk(abs,rel,depth){
   check(depth<=32&&++dirs<=MAX_DIRS,'Directory or nesting limit exceeded');
   for(const name of readdirSync(abs).sort(cmp)){
@@ -55,10 +66,19 @@ export function scanProject(project=process.cwd()){
    const folded=path.toLowerCase();
    check(!seen.has(folded),'Case-colliding skill paths: '+path);seen.add(folded);
    const full=join(abs,name),st=lstatSync(full);
-   check(!st.isSymbolicLink(),'Symlink refused: '+path+'. Use an inspected project-local copy layout; do not follow untrusted links.');
+   if(st.isSymbolicLink()){
+    const shape=aliasShape(path);
+    const message='Symlink refused: '+path+'. Only direct relative same-name aliases to .agents/skills are supported; use a reviewed copy layout otherwise.';
+    check(shape,message);
+    const target=readlinkSync(full);
+    check(target===shape.target,message);
+    check(files.length+aliases.length<MAX_FILES,'Skill inventory exceeds file or alias budget');
+    aliases.push({path,target});
+    continue; // Canonical bytes are scanned independently, never through this link.
+   }
    if(st.isDirectory()){walk(full,path,depth+1);continue;}
    check(st.isFile(),'Nonregular skill file refused: '+path);
-   check(files.length<MAX_FILES&&st.size<=MAX_FILE&&total+st.size<=MAX_TOTAL,'Skill inventory exceeds file or byte budget: '+path);
+   check(files.length+aliases.length<MAX_FILES&&st.size<=MAX_FILE&&total+st.size<=MAX_TOTAL,'Skill inventory exceeds file or byte budget: '+path);
    const bytes=readRegular(full,Math.min(MAX_FILE,MAX_TOTAL-total),st);total+=bytes.length;
    files.push({path,bytes:bytes.length,sha256:hash(bytes)});
   }
@@ -68,10 +88,12 @@ export function scanProject(project=process.cwd()){
   if(abs){roots.push(root);walk(abs,root,0);}
  }
  files.sort((a,b)=>cmp(a.path,b.path));
- return {schemaVersion:1,roots,files};
+ aliases.sort((a,b)=>cmp(a.path,b.path));
+ return validateLock(aliases.length?{schemaVersion:2,roots,files,aliases}:{schemaVersion:1,roots,files});
 }
 export function validateLock(lock){
- check(exact(lock,['schemaVersion','roots','files'])&&lock.schemaVersion===1,'Invalid lock schema');
+ const aliasVersion=lock?.schemaVersion===2;
+ check((lock?.schemaVersion===1&&exact(lock,['schemaVersion','roots','files']))||(aliasVersion&&exact(lock,['schemaVersion','roots','files','aliases'])),'Invalid lock schema');
  check(Array.isArray(lock.roots)&&lock.roots.length<=ROOTS.length&&lock.roots.every((r,i)=>ROOTS.includes(r)&&(i===0||ROOTS.indexOf(lock.roots[i-1])<ROOTS.indexOf(r))),'Invalid or unsorted lock roots');
  check(Array.isArray(lock.files)&&lock.files.length<=MAX_FILES,'Invalid lock files');
  let last='',total=0;const seen=new Set();
@@ -82,6 +104,25 @@ export function validateLock(lock){
   total+=f.bytes;
  }
  check(total<=MAX_TOTAL,'Lock exceeds byte budget');
+ if(aliasVersion){
+  check(Array.isArray(lock.aliases)&&lock.aliases.length>0&&lock.files.length+lock.aliases.length<=MAX_FILES,'Invalid alias inventory');
+  const filePaths=new Set(lock.files.map(f=>f.path)),aliasPaths=new Set();
+  last='';
+  for(const a of lock.aliases){
+   check(exact(a,['path','target']),'Invalid locked alias');
+   const shape=aliasShape(a.path);
+   check(shape&&a.target===shape.target&&lock.roots.includes(shape.root)&&lock.roots.includes('.agents/skills'),'Invalid canonical alias: '+a.path);
+   const folded=a.path.toLowerCase();
+   check(cmp(last,a.path)<0&&!seen.has(folded)&&!aliasPaths.has(folded),'Duplicate, colliding or unsorted alias: '+a.path);
+   last=a.path;aliasPaths.add(folded);
+   // A real, independently inventoried entrypoint is required, even for hand-edited locks.
+   check(filePaths.has(shape.canonical+'/SKILL.md'),'Canonical alias has no independently inventoried SKILL.md: '+a.path);
+  }
+  for(const file of lock.files){
+   const parts=file.path.toLowerCase().split('/');
+   if(parts.length>3)check(!aliasPaths.has(parts.slice(0,3).join('/')),'Regular file overlaps alias: '+file.path);
+  }
+ }
  return lock;
 }
 export function readLock(path){
@@ -98,18 +139,25 @@ export function compareLocks(before,after){
  const added=after.files.filter(f=>!old.has(f.path));
  const removed=before.files.filter(f=>!now.has(f.path));
  const changed=after.files.filter(f=>old.has(f.path)&&(old.get(f.path).sha256!==f.sha256||old.get(f.path).bytes!==f.bytes)).map(f=>({path:f.path,before:old.get(f.path),after:f}));
- return {matches:!addedRoots.length&&!removedRoots.length&&!added.length&&!removed.length&&!changed.length,addedRoots,removedRoots,added,removed,changed};
+ const oldAliases=new Map((before.aliases??[]).map(a=>[a.path,a.target])),newAliases=new Map((after.aliases??[]).map(a=>[a.path,a.target]));
+ const addedAliases=(after.aliases??[]).filter(a=>!oldAliases.has(a.path));
+ const removedAliases=(before.aliases??[]).filter(a=>!newAliases.has(a.path));
+ const changedAliases=(after.aliases??[]).filter(a=>oldAliases.has(a.path)&&oldAliases.get(a.path)!==a.target).map(a=>({path:a.path,before:oldAliases.get(a.path),after:a.target}));
+ return {matches:!addedRoots.length&&!removedRoots.length&&!added.length&&!removed.length&&!changed.length&&!addedAliases.length&&!removedAliases.length&&!changedAliases.length,addedRoots,removedRoots,added,removed,changed,addedAliases,removedAliases,changedAliases};
 }
 export function diffProjects(beforeProject,afterProject){
  const before=scanProject(beforeProject),after=scanProject(afterProject);
  const beforeSkills=skillPaths(before).length,afterSkills=skillPaths(after).length;
  check(beforeSkills+afterSkills>0,'No SKILL.md found in either supported inventory. No skill change verdict.');
- return {schemaVersion:1,beforeSkills,afterSkills,...compareLocks(before,after)};
+ return {schemaVersion:1,beforeSkills,afterSkills,beforeAliases:(before.aliases??[]).length,afterAliases:(after.aliases??[]).length,...compareLocks(before,after)};
 }
 function printDiff(result){
  if(result.matches){console.log('SkillGuard: no byte or path drift. This is not a security verdict.');return;}
  for(const r of result.addedRoots)console.log('+ root '+r);
  for(const r of result.removedRoots)console.log('- root '+r);
+ for(const a of result.addedAliases)console.log('+ alias '+a.path+' -> '+a.target);
+ for(const a of result.removedAliases)console.log('- alias '+a.path+' -> '+a.target);
+ for(const a of result.changedAliases)console.log('~ alias '+a.path+' ('+a.before+' -> '+a.after+')');
  for(const f of result.added)console.log('+ '+f.path);
  for(const f of result.removed)console.log('- '+f.path);
  for(const f of result.changed)console.log('~ '+f.path+' ('+f.before.sha256.slice(0,12)+' → '+f.after.sha256.slice(0,12)+')');
@@ -117,7 +165,7 @@ function printDiff(result){
 }
 function requireSkills(lock){check(skillPaths(lock).length>0,'No SKILL.md found in supported project roots. Refusing to certify an empty inventory.');}
 const json=v=>JSON.stringify(v,null,2)+'\n';
-function help(){console.log('Lumi SkillGuard | offline skill inventory\n\nUsage: node skillguard.mjs <scan|init|snapshot|check|diff> [--project DIR] [--baseline FILE] [--against DIR] [--json]\n\nscan       List skill folders and file hashes; no writes.\ninit       Create '+LOCK+' in the project; refuses overwrite.\nsnapshot   Print a candidate lock to stdout; review before replacing baseline.\ncheck      Compare all supported roots with the reviewed lock; exit 1 for drift.\ndiff       Compare two stable project checkouts directly; no lockfile required.\n\n--against DIR is required for diff (trusted base checkout).\n--baseline FILE is for check only (default: project/'+LOCK+').\n--json is for scan/check/diff. Exit 2 for errors, incomplete scans or no relevant skills.\nNo networking, installation, execution, or safety certification.');}
+function help(){console.log('Lumi SkillGuard | offline skill inventory\n\nUsage: node skillguard.mjs <scan|init|snapshot|check|diff> [--project DIR] [--baseline FILE] [--against DIR] [--json]\n\nscan       List skill folders and file hashes; no writes.\ninit       Create '+LOCK+' in the project; refuses overwrite.\nsnapshot   Print a candidate lock to stdout; review before replacing baseline.\ncheck      Compare all supported roots with the reviewed lock; exit 1 for drift.\ndiff       Compare two stable project checkouts directly; no lockfile required.\n\n--against DIR is required for diff (trusted base checkout).\n--baseline FILE is for check only (default: project/'+LOCK+').\n--json is for scan/check/diff. Exit 2 for errors, incomplete scans or no relevant skills.\nOnly direct relative same-name aliases to an independently scanned .agents/skills folder are accepted. Other symlinks are refused.\nNo networking, installation, execution, or safety certification.');}
 function parse(argv){
  if(!argv.length||argv[0]==='--help'||argv[0]==='-h')return {command:'help'};
  const [command,...args]=argv;
@@ -139,13 +187,13 @@ export function main(argv=process.argv.slice(2)){
  if(opts.command==='diff'){
   const result=diffProjects(opts.against,opts.project);
   if(opts.asJson)process.stdout.write(json(result));
-  else {console.log('SkillGuard: '+result.beforeSkills+' → '+result.afterSkills+' skill folders (base → candidate).');printDiff(result);}
+  else {console.log('SkillGuard: '+result.beforeSkills+' → '+result.afterSkills+' physical skill folders (base → candidate); '+result.beforeAliases+' → '+result.afterAliases+' aliases.');printDiff(result);}
   return result.matches?0:1;
  }
  const current=scanProject(opts.project),skills=skillPaths(current);
  if(opts.command==='scan'){
   if(opts.asJson)process.stdout.write(json({skills,inventory:current}));
-  else {console.log(skills.length+' skill folders; '+current.files.length+' files; '+current.roots.length+' roots.');for(const s of skills)console.log(s);if(!skills.length)console.log('No SKILL.md found in supported project roots.');}
+  else {console.log(skills.length+' physical skill folders; '+(current.aliases??[]).length+' canonical aliases; '+current.files.length+' files; '+current.roots.length+' roots.');for(const s of skills)console.log(s);for(const a of current.aliases??[])console.log(a.path+' -> '+a.target);if(!skills.length)console.log('No SKILL.md found in supported project roots.');}
   return 0;
  }
  if(opts.command==='init'||opts.command==='snapshot'){
