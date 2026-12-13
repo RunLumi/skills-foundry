@@ -1,5 +1,19 @@
 # Roadmap
 
+## Active priority — release and prove the wedge
+
+Read [strategy](docs/strategy.md), [execution plan](docs/execution-plan.md) and [progress](docs/progress.md) before starting work. Historical milestones below describe implementation, not production release or adoption.
+
+- [ ] R0–R2: maintainer review, exact-head checks, authorized merge of green baseline.
+- [ ] R3/D1: real installer copy/symlink and harmless agent activation tests; document unsupported layouts accurately.
+- [ ] R4: authorized /skills/ deployment and exact revision verification.
+- [ ] D3/D4: trusted-base CI example tested on real supported checkout, one authorized foundry pilot.
+- [ ] D5/D6: observe external onboarding and fix highest-impact measured friction.
+- [ ] Gate 2: 5 external activations / 3 retained at day 14; 10 / 5 and 3 incremental findings at day 30.
+- [ ] Gate 3: complete genuine paired evaluation and separate held-out follow-up.
+
+Do not begin new platform expansion before the release and feedback gates. Treat targets as hypotheses. No access, no execution; record the blocker.
+
 ## Phase 0 — Registry foundation
 
 - [x] GitHub-native hosted and external entry format
@@ -75,25 +89,16 @@
 - [x] Standalone, zero-dependency offline inventory, lock and drift detection for common project-level skill folders and all companion files.
 - [x] Trusted baseline mode, structured diff, fail-closed path and size validation, local-only behavior.
 - [x] Download page and artifact SHA-256 manifest, CI integration guide, regression and CLI tests.
-- [ ] Confirm v0.8 CI, maintainer review, and pilot SkillGuard in real independent repositories. Do not claim agent loading coverage or security certification.
+- [x] v0.8 exact-head validation and browser CI passed (5c1b7a28; run 49140423635).
+- [ ] Maintainer review, merge, and independent pilots. Do not claim agent loading coverage or security certification.
 - [ ] Deploy and measure repeat use of check in CI; do not expand speculative features without feedback.
 
-## Phase 1 — Real feedback
+## Proposed v0.9 — Doctor and review
 
-- Recruit 10 independent contributors and interview 10 actual skill users.
-- Publish 20 useful skills only if each has a defined problem and usage example.
-- Add contributor attribution, public review notes, reporting, and version-specific provenance.
-- Measure external installs where an installer provides observable counts; otherwise report outbound install intent separately. Never equate pageviews with installs.
-- 30-day experiment: 10 independent contributors, 100 genuine installation intents or verifiable installs, and repeat usage. Reassess if distribution is weak.
+- Detached commit 93c6a414 exists but was not authorized onto the PR branch; no CI result. Review separately against observed user need. Do not advertise as released.
 
-## Phase 2 — Evidence
+## Deferred phases — conditional on evidence
 
-- Pilot five task-specific benchmark suites using synthetic fixtures and matched no-skill controls.
-- Build isolated evaluation runners only after security review; publish methodology, results, model/version, cost, failure cases and commit.
-- Add evidence pages and comparisons only when sufficient data exists.
+The active gate sequence in docs/execution-plan.md supersedes earlier catalog-count goals. Potential improvements include reference-validator integration, safe interoperability, review reporting, compatibility fixtures, real evaluation evidence and distribution packaging. Require observed friction and an acceptance test.
 
-## Phase 3 — Scale if justified
-
-- GitHub sign-in/browser editor only after issue/PR submission friction is measured.
-- Search improvements, collections, localization, API, and community governance as demand warrants.
-- Do not build an agent runtime, marketplace, or monetization layer before validating adoption.
+Runtime, automatic skill execution, marketplace, paid services, global scanning and bulk catalog expansion remain deferred. No broad claims from public calibration cases. Stop, integrate a better existing tool or narrow the wedge if retention and incremental-value tests fail.
