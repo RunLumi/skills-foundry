@@ -15,3 +15,34 @@ form{max-width:960px}form>div:not(.actions){margin:.85rem 0}.check{display:flex;
 
 .quick-tasks{margin:1.5rem 0}.quick-tasks h2{font-size:1rem;margin-bottom:.65rem}.quick-tasks .pill{padding:.45rem .8rem;font-weight:650;font-size:.85rem}.quick-tasks a:hover{border-color:var(--accent);color:var(--accent)}.filters{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}#search-status{overflow-wrap:anywhere}main:focus{outline:none}
 @media(max-width:820px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.search-field{grid-column:1/-1}}@media(max-width:460px){.filters{grid-template-columns:1fr}}
+
+/* Landing page only (/skills/): the Lumi brand, RunLumi/brand.runlumi DESIGN.md. Canonical Lumi colors,
+   light only, Geist, white sheets with 1px borders and navy-tinted shadows, glass only on the floating
+   header. Every other page keeps the rules above. See website/brand/NOTICE.md. */
+@font-face{font-family:"Geist";src:url("fonts/geist-wght.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+body.landing{color-scheme:light;--bg:#f4f0e8;--surface:#fff;--text:#172033;--heading:#102a43;--muted:#5e6677;--line:#d9dee8;--accent:#006093;--accent-hover:#004f80;--soft:#e4f3fc;--on-accent:#fff;
+ --shadow:inset 0 1px 0 0 rgba(255,255,255,.6),0 1px 2px -1px rgba(16,42,67,.08),0 8px 20px -10px rgba(16,42,67,.1);
+ font-family:Geist,"Noto Sans",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+.landing h1,.landing h2,.landing h3{color:var(--heading)}
+.landing h1{font-weight:560;letter-spacing:-.055em;line-height:1.08}.landing .hero h1 span{color:var(--heading);background:linear-gradient(transparent 64%,var(--soft) 64%)}
+.landing h2{font-weight:600;letter-spacing:-.02em}.landing .eyebrow{font-weight:600;letter-spacing:.1em}
+.landing a:hover{color:var(--accent-hover)}
+.landing a:focus-visible,.landing button:focus-visible,.landing input:focus-visible,.landing select:focus-visible,.landing summary:focus-visible{outline:2px solid var(--accent)}
+.landing>header{position:sticky;top:.75rem;z-index:10;max-width:1160px;margin:.75rem auto 0;width:calc(100% - 1rem);background:#f9f7f2;border:1px solid rgba(255,255,255,.85);border-radius:16px;
+ box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(16,42,67,.08),0 8px 24px -16px rgba(16,42,67,.28),0 0 0 1px rgba(16,42,67,.07)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.landing>header{background:rgba(249,247,242,.84);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.landing>header{background:#f9f7f2;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.landing nav{padding-block:.6rem}.landing nav a{color:var(--heading);font-weight:500}.landing .brand{color:var(--heading);font-weight:600;letter-spacing:-.02em}.landing .brand strong{color:var(--heading)}
+.landing .lumi-mark{width:28px;height:28px;flex:none;margin-right:.15rem}
+.landing .nav-cta{background:var(--surface);border-color:var(--line)}
+.landing .button{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.22),0 1px 2px 0 rgba(16,42,67,.22)}
+.landing .button:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--on-accent);filter:none}
+.landing .hero{border-bottom-color:#102a43}
+.landing .stats>div{border-radius:8px;box-shadow:var(--shadow)}.landing .stats strong{color:var(--heading);font-weight:500;font-variant-numeric:tabular-nums}
+.landing .card,.landing .panel{border-radius:12px}.landing .card h2 a{color:var(--heading)}
+.landing .card{transition:box-shadow .15s cubic-bezier(.2,0,0,1),transform .15s cubic-bezier(.2,0,0,1)}.landing .card:hover{transform:translateY(-1px)}
+.landing input,.landing select{border-radius:8px}
+.landing footer{border-top:1px solid #102a43}
+@media(max-width:640px){.landing>header{position:relative;top:auto}}
+@media(prefers-reduced-motion:reduce){.landing .card{transition:none}.landing .card:hover{transform:none}}
+@media(forced-colors:active){.landing>header,.landing .card{border:1px solid CanvasText}}
