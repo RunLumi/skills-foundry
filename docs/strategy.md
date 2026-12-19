@@ -58,7 +58,7 @@ Single standalone offline CLI initially; website at /skills/ as an independent s
 
 ## 4. Critical product gap: common installation layouts
 
-The current SkillGuard intentionally refuses symlinks, including common aliases created by some existing installers. This is a genuine adoption blocker, not a reason to loosen filesystem safety. Before expanding features:
+The released v0.8 SkillGuard refuses symlinks, including common aliases created by existing installers. Upstream skills v1.10.1 source confirms POSIX relative canonical aliases and Windows absolute junctions. The current PR proposes the smallest safe interoperability change: record direct same-name relative aliases into the already scanned canonical root without following them. All other layouts fail closed. See installer-compatibility.md. This is source-derived compatibility work, not verified adoption. Before expanding features:
 
 - Collect fixtures from current supported installer copy and symlink modes, with explicit version and OS.
 - Keep default fail-closed; provide a useful diagnostic and safe supported copy-mode workflow.
@@ -91,3 +91,24 @@ Potential future paid features (organization policy/reporting or private evidenc
 - Day 90: conditional goal of 25 retained independent repositories, 10 independent contributors and 3 useful, independently reproducible held-out evaluation reports. If thresholds are missed, narrow further or stop; do not inflate stars, downloads or internal usage to compensate.
 
 The north star is retained independent use with demonstrated incremental utility. Universal developer adoption is an ambition, never a release criterion or factual claim.
+
+## 8. Current execution decision: make the first review useful
+
+The original no-lock proposal and restricted canonical-alias revision both passed CI. Main remains v0.8 until the current PR is approved and merged. Do not advertise unmerged capabilities as a released product.
+
+One immediate usability improvement is to surface the existing deterministic comparison directly in GitHub's job summary. Developers should be able to see the change count, entrypoint changes, supporting-file changes and aliases, know whether to review or investigate an unavailable scan, and retrieve full JSON only when needed. Keep the report local, bounded and literal; use normal Git diff for content review. No separate review service, additional runtime, or new CLI subcommand.
+
+The current release must demonstrate the complete journey: reviewed CLI, real supported installation layout, copy-ready advisory PR report, a deliberate change detected, a clean comparison after restoration, and an honest contrast with the user's existing workflow. Internal catalog fixtures test correctness, not customer value. The next gate is a real authorized repository, followed by independent first-use observations.
+
+### Explicit product decision rules
+
+- A developer with existing skills should get a useful report without creating a lock or changing agent/installer. Preserve optional locks for approved baseline workflows.
+- Prefer a deterministic result with an actionable explanation to a generic AI-generated risk score. Never claim semantic/security assurance from inventory drift.
+- If the review adds no useful information or time savings compared with ordinary Git diff or the installer, do not add more review features merely to look differentiated. Narrow to a recurring failure or test the skill-performance wedge.
+- Adoption targets and budget in sections 6–7 remain hypotheses, not spend authorization. Release work, observed use, and meaningful model evidence come before growth or monetization. Keep the free local core independent.
+
+### Seven-day experiment after approved release
+
+Day 1: verify real installer copy and alias layouts on a disposable authorized project, and execute a harmless real agent activation. Day 2: install the starter workflow in one authorized foundry repository and measure setup time plus a deliberate change/recovery. Days 3–5: with approval, observe three independent maintainer attempts; record the existing alternative, first useful finding or duplicate result, and onboarding friction. Days 6–7: fix the most important reproduced issue or document why the existing alternative wins. Ask whether the check stays enabled. Record results before starting another feature cycle.
+
+An outcome report is not a finding, a test fixture is not an external user, and a green job is not unchanged skills. The durable goal is voluntary retained use and demonstrated task improvement.

@@ -1,33 +1,32 @@
 # Execution state and decision log
 
-Last verified 2026-12-14 from GitHub. Update from observed evidence after every material release or pilot, not merely when new code is written.
+Last checked 2026-12-14 from GitHub. Update only from observed evidence.
 
-## Current state
+| Item | Verified state / next action |
+|---|---|
+| Default branch | v0.8 + strategy merged, main CI passed: [49b0f1ec](https://github.com/RunLumi/skills-foundry/commit/49b0f1ec3d9dac671b9069bda14f25e975018ed7), [49141491703](https://github.com/RunLumi/skills-foundry/actions/runs/49141491703). |
+| PR #4 | No-lock comparison and restricted canonical aliases passed exact-head CI: [00000dc0](https://github.com/RunLumi/skills-foundry/commit/00000dc0f42fb6cd7151c5850b92baaadd64062b), [49142393733](https://github.com/RunLumi/skills-foundry/actions/runs/49142393733). Not merged at inspection. |
+| Current revision | Git symlink CLAUDE.md -> AGENTS.md, repository instruction check, Markdown comparison and actual starter shell-step regression tests proposed. New exact-head CI pending at authoring. |
+| Detached v0.9 | [93c6a414](https://github.com/RunLumi/skills-foundry/commit/93c6a414228317477118942453abf084c29b0163) remains separate; not in main, no verified CI. |
+| Production website | Deployment unverified; authorized owner must deploy approved revision and verify exact served commit. |
+| Actual installer/agent activation | Source-derived POSIX topology fixtures passed; actual upstream installer and agent execution unverified. Windows absolute junctions unsupported. |
+| Independent efficacy | Calibration/evaluation toolkit exists; no verified independent model results. |
+| External adoption | No verified independent activations, retention or incremental findings. |
 
-| Item | Verified state | Evidence / next action |
-|---|---|---|
-| Default branch | Foundation v0.1 | https://github.com/RunLumi/skills-foundry/commit/bfc1042c66a2a7a1b3bd614ff47d100879f9c8cc |
-| PR #1 | v0.8 head, not merged at inspection | https://github.com/RunLumi/skills-foundry/pull/1 ; head 5c1b7a285e3f2f7665f63636e1b5044151d5bf70 |
-| v0.8 validation/browser CI | Passed | https://github.com/RunLumi/skills-foundry/actions/runs/49140423635 |
-| v0.9 Doctor/Review | Detached commit exists; previous ref update authorization declined. Not attached to PR, not verified in CI. | https://github.com/RunLumi/skills-foundry/commit/93c6a414228317477118942453abf084c29b0163 ; maintainer decide whether to review/apply separately. |
-| Website | Deployment not verified | Authorized Cloudflare owner to deploy approved revision and run read-only checks. |
-| Agent installation | Actual cross-agent runtime compatibility unverified | Reproduce a harmless real install/activation; record version and layout. |
-| Skill efficacy | Calibration suites and tooling exist; no actual independent results verified | One genuine paired pilot with held-out follow-up. |
-| External adoption | No verified activation or retention records available | Start opt-in pilot after usable release. |
+## Decision
 
-## Decisions made
+Keep the quality-toolchain wedge narrow: one reviewed CLI, no-lock comparison, safe project-local interoperability, readable PR report and complete machine data. The report addresses an observed gap in the existing starter (raw console output rather than a job summary). Tests run the starter's exact shell step against the real catalog in disposable checkouts. This is internal engineering evidence, not evidence of external demand or a real GitHub installation. Do not count synthetic drift as an incremental user finding.
 
-- Focus on independent skill quality assurance and workflow value, not a competing installer or a catalog size race. Existing skills CLI already has lock and update features; established security scanners exist.
-- Current symlink refusal is a known practical adoption constraint; maintain fail-closed behavior while investigating safe interoperability.
-- Release current green baseline before speculative development. Keep detached, previously unapproved v0.9 separate pending review.
-- Adopt provisional solo-maintainer time/cost limits and evidence-based targets in strategy.md. They require owner review and do not authorize spending or external actions.
+Use AGENTS.md as the single maintained instruction file; CLAUDE.md is a relative Git symlink. CI validates the Git mode and exact target, including working-tree resolution on POSIX.
 
-## Active next action
+## Next observable actions
 
-R0–R2 in execution-plan.md: maintainer reviews and releases approved PR #1, with green checks. Then R3/D1: run a real supported installer layout and complete the first independent first-use test. No claim of deployment until R4 passes. Do not count documentation or unit tests as external adoption.
+1. Verify the proposed revision's exact-head CI and maintainers' review, then release the approved PR #4 baseline. Main-branch CI and live deployment are distinct checks.
+2. Reproduce real upstream installer copy and supported alias modes in a disposable authorized project, test harmless agent activation and record exact versions.
+3. Try the CI starter on one authorized foundry repository. Measure setup time, actual PR report, a deliberate change and recovery, and incremental value compared with normal Git diff/installer.
+4. Observe independent first-use attempts and record feedback/retention per measurement.md. Fix real friction; do not expand the platform without evidence.
+5. Run one genuine paired and held-out evaluation when task, model and evaluator are authorized. Publish only reviewed actual evidence.
 
-## Log template
+Provisional resource limits: eight hours/week and US$50/month, not spending authorization. No external repo modification, deployment, outreach or model run claimed by this update.
 
-Date | task ID | responsible owner | approved scope | source revision | commands / evidence link | observed result | known limitations | next action / blocker.
-
-No actual outreach, external repository modifications, model calls or deployment are implied by these documents.
+Log format: date | task ID | owner | approved scope | revision | evidence | observed outcome | limitations | next action/blocker.
