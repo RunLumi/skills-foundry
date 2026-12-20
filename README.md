@@ -8,6 +8,16 @@ A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at th
 
 ## Start with an existing skill-using repository
 
+**Review a skill change without changing your installer or creating a lockfile:**
+
+```sh
+node tools/skillguard.mjs diff --against ../trusted-base --project ../candidate --markdown
+```
+
+Use the reviewed checker from a trusted checkout. It compares all inventoried skill files across six supported project roots; exit 1 means a difference, not a security finding. The Markdown summary separates changed instructions, supporting files and aliases, with complete counts and a bounded path list. Use `--json` for full details. See the [GitHub Actions starter](examples/github-actions/skill-review.yml) and [CI integration guide](docs/ci-integration.md) for first-use steps, JSON output and explicit trust limits.
+
+**For a persistent reviewed lockfile:**
+
 Inspect the standalone [SkillGuard CLI](tools/skillguard.mjs), copy it outside your project's scanned skill roots, and run:
 
 ```sh
@@ -16,7 +26,7 @@ node tools/skillguard.mjs init
 node tools/skillguard.mjs check
 ```
 
-Requires Node 22+. Review source and baseline before trusting it. Current CLI covers six project-relative roots and refuses symlinks; it is not a sandbox, runtime compatibility test or security certification. For a trusted-base CI workflow and known limits, read [SkillGuard](docs/skillguard.md). Existing installers and security scanners remain complementary. No account or registry dependency.
+Requires Node 22+. Review source and baseline before trusting it. Current CLI covers six project-relative roots, including a restricted project-local canonical alias layout; other symlinks are refused (see [installer compatibility](docs/installer-compatibility.md)); it is not a sandbox, runtime compatibility test or security certification. For a trusted-base CI workflow and known limits, read [SkillGuard](docs/skillguard.md). Existing installers and security scanners remain complementary. No account or registry dependency.
 
 ## What is here
 
