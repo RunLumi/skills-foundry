@@ -1,8 +1,22 @@
 # Lumi Skills
 
-**Discover AI skills you can actually trust.**
+**The open quality toolchain for AI-agent skills.**
+
+Find useful skills, diagnose existing installations, review changes, and collect reproducible evidence. Use Lumi with skills from any source, without changing your existing installer.
 
 A community-driven, GitHub-backed catalog of reusable Agent Skills. Browse at the intended public URL: https://runlumi.app/skills/ (deployment pending).
+
+## Start with an existing skill-using repository
+
+Inspect the standalone [SkillGuard CLI](tools/skillguard.mjs), copy it outside your project's scanned skill roots, and run:
+
+```sh
+node tools/skillguard.mjs scan
+node tools/skillguard.mjs init
+node tools/skillguard.mjs check
+```
+
+Requires Node 22+. Review source and baseline before trusting it. Current CLI covers six project-relative roots and refuses symlinks; it is not a sandbox, runtime compatibility test or security certification. For a trusted-base CI workflow and known limits, read [SkillGuard](docs/skillguard.md). Existing installers and security scanners remain complementary. No account or registry dependency.
 
 ## What is here
 
@@ -49,7 +63,7 @@ The initial first-party skills are starter content, not benchmarked or security-
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) and [docs/evaluation.md](docs/evaluation.md). Our goal is useful, reproducible capabilities, not catalog size. No private customer data, secrets, or real production credentials in submissions or evaluations.
+See [strategy](docs/strategy.md), [execution plan](docs/execution-plan.md), [measurement](docs/measurement.md), [current progress](docs/progress.md), [ROADMAP.md](ROADMAP.md) and [docs/evaluation.md](docs/evaluation.md). The first goal is retained independent repository use, not a larger catalog. Our goal is useful, reproducible capabilities, not catalog size. No private customer data, secrets, or real production credentials in submissions or evaluations.
 
 ## License
 
