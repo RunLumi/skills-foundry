@@ -18,7 +18,16 @@ for(const c of collections){
  seen.add(c.slug);
 }
 const out='dist';rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
-function write(path,content){const target=join(out,path);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,content);}
+// Every generated HTML route receives the same sitewide analytics tag and privacy note.
+function write(path,content){
+ if(path.endsWith('.html')){
+  if(!content.includes('landing-analytics.js'))content=content.replace('</head>','<script defer src="'+BASE+'landing-analytics.js"></script></head>');
+  const disclosure='<p class="analytics-disclosure">This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>';
+  content=content.includes('class="analytics-disclosure"')?content.replace(/<p class="analytics-disclosure">[\s\S]*?<\/p>/,disclosure):content.replace('</main>',disclosure+'</main>');
+  if(!content.includes('landing-analytics.js')||!content.includes('class="analytics-disclosure"'))throw Error(path+' missing site analytics or disclosure');
+ }
+ const target=join(out,path);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,content);
+}
 const urls=[];
 const ghRef=/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA??'')?process.env.GITHUB_SHA:'main';
 const evidenceSource=REPO+'/blob/'+ghRef+'/registry/evidence.json';
@@ -34,7 +43,7 @@ const nav='<header><nav aria-label="Primary"><a class="brand" href="'+BASE+'"><s
 const lumiMark=readFileSync('website/brand/lumi-logo.svg','utf8').trim().replace(' xmlns="http://www.w3.org/2000/svg"',' class="lumi-mark" aria-hidden="true" focusable="false"');
 function page(title,description,path,body,{noindex=false,scripts=[],landing=false}={}){
  const canonical=ORIGIN+BASE+path;
- return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+' | Lumi Skills</title><meta name="description" content="'+h(description)+'"><link rel="canonical" href="'+h(canonical)+'">'+(noindex?'<meta name="robots" content="noindex">':'')+'<meta property="og:title" content="'+h(title)+'"><meta property="og:description" content="'+h(description)+'"><meta property="og:url" content="'+h(canonical)+'"><meta property="og:type" content="website"><link rel="icon" href="'+BASE+'favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="'+BASE+'style.css">'+(landing?'<link rel="preload" href="'+BASE+'fonts/geist-wght.woff2" as="font" type="font/woff2" crossorigin><meta name="theme-color" content="#f4f0e8">':'')+(landing?"<script defer src=\""+BASE+"landing-analytics.js\"></script>":'')+'</head><body'+(landing?' class="landing"':'')+'><a class="skip" href="#content">Skip to content</a>'+(landing?nav.replace('<span class="logo" aria-hidden="true">◈</span>',lumiMark):nav)+'<main id="content" tabindex="-1">'+body+(landing?'<p class="analytics-disclosure">This landing page uses Google Analytics to measure visits. Google may use cookies and process device and usage data. <a href=\"https://policies.google.com/privacy\">Google privacy policy</a>.</p>':'')+'</main><footer><div><strong>Lumi Skills</strong><p>Open source. Evidence before claims.</p></div><div>'+git('','GitHub')+' · '+link('trust/','Trust policy')+' · '+link('catalog.json','Catalog JSON')+' · '+link('submit/','Contribute')+'</div></footer><script src="'+BASE+'site.js" defer></script>'+scripts.map(s=>'<script type="module" src="'+BASE+s+'"></script>').join('')+'</body></html>';
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+' | Lumi Skills</title><meta name="description" content="'+h(description)+'"><link rel="canonical" href="'+h(canonical)+'">'+(noindex?'<meta name="robots" content="noindex">':'')+'<meta property="og:title" content="'+h(title)+'"><meta property="og:description" content="'+h(description)+'"><meta property="og:url" content="'+h(canonical)+'"><meta property="og:type" content="website"><link rel="icon" href="'+BASE+'favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="'+BASE+'style.css">'+(landing?'<link rel="preload" href="'+BASE+'fonts/geist-wght.woff2" as="font" type="font/woff2" crossorigin><meta name="theme-color" content="#f4f0e8">':'')+(landing?"<script defer src=\""+BASE+"landing-analytics.js\"></script>":'')+'</head><body'+(landing?' class="landing"':'')+'><a class="skip" href="#content">Skip to content</a>'+(landing?nav.replace('<span class="logo" aria-hidden="true">◈</span>',lumiMark):nav)+'<main id="content" tabindex="-1">'+body+(landing?'<p class="analytics-disclosure">This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. <a href=\"https://policies.google.com/privacy\">Google privacy policy</a>.</p>':'')+'</main><footer><div><strong>Lumi Skills</strong><p>Open source. Evidence before claims.</p></div><div>'+git('','GitHub')+' · '+link('trust/','Trust policy')+' · '+link('catalog.json','Catalog JSON')+' · '+link('submit/','Contribute')+'</div></footer><script src="'+BASE+'site.js" defer></script>'+scripts.map(s=>'<script type="module" src="'+BASE+s+'"></script>').join('')+'</body></html>';
 }
 function html(path,title,description,body,options={}){
  const file=path===''?'index.html':path.endsWith('/')?path+'index.html':path;
@@ -124,5 +133,7 @@ write('llms.txt','# Lumi Skills\n\n> Open registry of agent skills with inspecta
 copyFileSync('website/landing-analytics.js',join(out,'landing-analytics.js'));
 for(const asset of ['style.css','site.js','search.js','skill-lint.js','lint-page.js','submit.js','favicon.svg','workbench-core.js','workbench-ui.js','create-page.js','evaluate-page.js','verify-core.js','verify-page.js','compare.js','search-core.js'])copyFileSync('website/'+asset,join(out,asset));
 for(const font of ['geist-wght.woff2','OFL-Geist.txt'])write('fonts/'+font,readFileSync('website/fonts/'+font));
-write('_headers',cloudflareHeaders());
+const headers=cloudflareHeaders();
+if(!headers.includes('https://www.googletagmanager.com')||!headers.includes('https://www.google-analytics.com'))throw Error('Site CSP must allow Google Analytics on every public route');
+write('_headers',headers);
 console.log('Built '+entries.length+' skill pages, '+benchmarks.length+' public benchmark suites and '+urls.length+' indexable pages.');
