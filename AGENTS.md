@@ -46,3 +46,7 @@ Update progress.md with actual commands/evidence, source revision, observed outc
 ## Stop conditions
 
 If access or approval is missing, record the blocker and stop that action. Once the review/onboarding release is green, collect real pilot evidence before further platform expansion. If fewer than 3 of 20 relevant independent invitations activate, or fewer than half of activations retain, investigate friction or pivot. If normal Git diff, the installer or existing scanners solve the job more cheaply, integrate them or focus on skill outcome evaluation. No new backend, proprietary installer, marketplace, autonomous execution, global scanning or paid infrastructure without a demonstrated need and approval.
+
+## Mobile app and game portfolio rule: clever return nudges
+
+Every RunLumi **mobile app and game** is required to ship **very clever, smart, authentic — and, where fitting, unconventional — local return nudges** that invite users back naturally every few days (grounded in real local state, opt-in, capped, respecting quiet hours, zero AI slop or guilt). Keep any mobile-product skills or quality checks aligned with this requirement.
