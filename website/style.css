@@ -46,3 +46,5 @@ body.landing{color-scheme:light;--bg:#f4f0e8;--surface:#fff;--text:#172033;--hea
 @media(max-width:640px){.landing>header{position:relative;top:auto}}
 @media(prefers-reduced-motion:reduce){.landing .card{transition:none}.landing .card:hover{transform:none}}
 @media(forced-colors:active){.landing>header,.landing .card{border:1px solid CanvasText}}
+
+.analytics-disclosure{max-width:72ch;margin:1.25rem 0 0;font-size:.9rem;line-height:1.5}
