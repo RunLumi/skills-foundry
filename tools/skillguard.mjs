@@ -260,6 +260,6 @@ export function main(argv=process.argv.slice(2)){
  else printDiff(result);
  return result.matches?0:1;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+if(process.argv[1]&&import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href){
  try{process.exitCode=main();}catch(e){console.error('SkillGuard: '+e.message);process.exitCode=2;}
 }
