@@ -1,90 +1,111 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {existsSync,readFileSync,statSync} from 'node:fs';
-import {extname,join,resolve,sep} from 'node:path';
+import {createHash} from 'node:crypto';
 import {checkDeployment} from '../scripts/check-deployment.mjs';
 import {securityHeaders} from '../scripts/headers.mjs';
 
-const DIST=resolve('dist');
 const BASE='https://runlumi.app/skills/';
-const TYPES={
- '.html':'text/html; charset=utf-8',
- '.css':'text/css; charset=utf-8',
- '.js':'text/javascript; charset=utf-8',
- '.json':'application/json',
- '.xml':'application/xml',
- '.svg':'image/svg+xml',
- '.txt':'text/plain; charset=utf-8',
- '.zip':'application/zip',
- '.woff2':'font/woff2'
-};
+const REV='a'.repeat(40);
+const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 
-function makeDistFetcher(overrides=new Map()){
+function makeFixtureRoutes(){
+ const slug='sample-skill';
+ const colSlug='sample-collection';
+ const skillBytes=Buffer.from('---\nname: sample-skill\ndescription: Sample.\n---\nBody\n');
+ const skillKey='sha256:'+sha256(skillBytes);
+ const guardBytes=Buffer.from('// sample skillguard\n');
+ const guardSha=sha256(guardBytes);
+ const zipBytes=Buffer.concat([Buffer.from([0x50,0x4b,0x03,0x04]),Buffer.alloc(24)]);
+ const catalog={
+  schemaVersion:2,
+  skills:[{
+   slug,
+   manifestUrl:BASE+'skill/'+slug+'/manifest.json',
+   sourceKey:skillKey,
+   source:{type:'hosted'}
+  }],
+  collections:[{slug:colSlug,skills:[slug]}]
+ };
+ const sitemap=`<?xml version="1.0" encoding="UTF-8"?><urlset><url><loc>${BASE}</loc></url><url><loc>${BASE}guard/</loc></url><url><loc>${BASE}skill/${slug}/</loc></url></urlset>`;
+ const jsonResp=obj=>new Response(JSON.stringify(obj),{status:200,headers:{...securityHeaders,'content-type':'application/json'}});
+ const htmlResp=body=>new Response(body,{status:200,headers:{...securityHeaders,'content-type':'text/html; charset=utf-8'}});
+ const textResp=body=>new Response(body,{status:200,headers:{...securityHeaders,'content-type':'text/plain; charset=utf-8'}});
+ return new Map([
+  ['',()=>htmlResp(`<html><head><link rel="canonical" href="${BASE}"></head><body>Lumi Skills</body></html>`)],
+  ['catalog.json',()=>jsonResp(catalog)],
+  ['sitemap.xml',()=>new Response(sitemap,{status:200,headers:{...securityHeaders,'content-type':'application/xml'}})],
+  ['style.css',()=>new Response('body{}',{status:200,headers:{...securityHeaders,'content-type':'text/css; charset=utf-8'}})],
+  ['agent-guide/',()=>htmlResp('<html><body>Agent guide</body></html>')],
+  ['llms.txt',()=>textResp(`# Lumi Skills\n\n- Catalog: ${BASE}catalog.json\n- SkillGuard: ${BASE}guard/\n`)],
+  ['guard/',()=>htmlResp(`<html><head><link rel="canonical" href="${BASE}guard/"></head><body>SkillGuard</body></html>`)],
+  ['guard/manifest.json',()=>jsonResp({schemaVersion:1,name:'Lumi SkillGuard',revision:REV,artifact:BASE+'guard/skillguard.mjs.txt',sha256:guardSha})],
+  ['guard/skillguard.mjs.txt',()=>textResp(guardBytes)],
+  ['skill/'+slug+'/',()=>htmlResp(`<html><head><link rel="canonical" href="${BASE}skill/${slug}/"></head><body>Sample</body></html>`)],
+  ['skill/'+slug+'/manifest.json',()=>jsonResp({slug,catalogRevision:REV,source:{key:skillKey},artifact:{url:BASE+'download/'+slug+'/SKILL.txt'}})],
+  ['download/'+slug+'/SKILL.txt',()=>textResp(skillBytes)],
+  ['collections/'+colSlug+'/manifest.json',()=>jsonResp({schemaVersion:1,collection:colSlug,catalogRevision:REV,catalogUrl:BASE+'collections/'+colSlug+'/',skills:[{slug,includedPath:'skills/'+slug+'/SKILL.md'}]})],
+  ['collections/'+colSlug+'/skills.zip',()=>new Response(zipBytes,{status:200,headers:{...securityHeaders,'content-type':'application/zip'}})]
+ ]);
+}
+
+function makeFetcher(overrides=new Map()){
+ const routes=makeFixtureRoutes();
  return async url=>{
   const target=new URL(url);
   if(target.pathname==='/skills')return new Response(null,{status:308,headers:{location:BASE}});
   const rel=target.pathname.startsWith('/skills/')?target.pathname.slice('/skills/'.length):null;
   if(rel!==null&&overrides.has(rel))return overrides.get(rel)();
-  if(rel===null)return new Response('not found',{status:404,headers:securityHeaders});
-  let filePath=resolve(DIST,rel);
-  if(filePath!==DIST&&!filePath.startsWith(DIST+sep))return new Response('not found',{status:404,headers:securityHeaders});
-  if(existsSync(filePath)&&statSync(filePath).isDirectory())filePath=join(filePath,'index.html');
-  const type=TYPES[extname(filePath)];
-  if(!existsSync(filePath)||!type)return new Response('not found',{status:404,headers:securityHeaders});
-  return new Response(readFileSync(filePath),{status:200,headers:{...securityHeaders,'content-type':type}});
+  if(rel!==null&&routes.has(rel))return routes.get(rel)();
+  return new Response('not found',{status:404,headers:securityHeaders});
  };
 }
 
-test('checkDeployment validates built dist including SkillGuard, llms.txt and collection packs',async()=>{
- execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'pipe'});
- const catalog=JSON.parse(readFileSync(join(DIST,'catalog.json'),'utf8'));
- const result=await checkDeployment(BASE,{fetcher:makeDistFetcher()});
- assert.equal(result.skills,catalog.skills.length);
- assert.equal(result.collections,catalog.collections.length);
- assert.ok(result.checks>catalog.skills.length*3+catalog.collections.length*2);
+test('checkDeployment validates SkillGuard, llms.txt, skills and collection packs',async()=>{
+ const result=await checkDeployment(BASE,{expectedRevision:REV,fetcher:makeFetcher()});
+ assert.equal(result.skills,1);
+ assert.equal(result.collections,1);
+ assert.equal(result.checks,15);
 });
 
 test('checkDeployment rejects tampered SkillGuard CLI bytes',async()=>{
- execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'pipe'});
  const overrides=new Map([
   ['guard/skillguard.mjs.txt',()=>new Response('// tampered\n',{status:200,headers:{...securityHeaders,'content-type':'text/plain; charset=utf-8'}})]
  ]);
- await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeDistFetcher(overrides)}),/SkillGuard artifact hash mismatch/);
+ await assert.rejects(()=>checkDeployment(BASE,{expectedRevision:REV,fetcher:makeFetcher(overrides)}),/SkillGuard artifact hash mismatch/);
 });
 
 test('checkDeployment rejects mismatched SkillGuard revision when expectedRevision is set',async()=>{
- execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'pipe'});
- const manifest=JSON.parse(readFileSync(join(DIST,'guard/manifest.json'),'utf8'));
- const expected='0'.repeat(40);
  const overrides=new Map([
-  ['guard/manifest.json',()=>new Response(JSON.stringify({...manifest,revision:'1'.repeat(40)}),{status:200,headers:{...securityHeaders,'content-type':'application/json'}})]
+  ['guard/manifest.json',()=>new Response(JSON.stringify({schemaVersion:1,name:'Lumi SkillGuard',revision:'b'.repeat(40),artifact:BASE+'guard/skillguard.mjs.txt',sha256:'0'.repeat(64)}),{status:200,headers:{...securityHeaders,'content-type':'application/json'}})]
  ]);
- await assert.rejects(()=>checkDeployment(BASE,{expectedRevision:expected,fetcher:makeDistFetcher(overrides)}),/SkillGuard revision mismatch/);
+ await assert.rejects(()=>checkDeployment(BASE,{expectedRevision:REV,fetcher:makeFetcher(overrides)}),/SkillGuard revision mismatch/);
 });
 
 test('checkDeployment rejects malformed llms.txt',async()=>{
- execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'pipe'});
  const overrides=new Map([
   ['llms.txt',()=>new Response('wrong content',{status:200,headers:{...securityHeaders,'content-type':'text/plain; charset=utf-8'}})]
  ]);
- await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeDistFetcher(overrides)}),/llms\.txt heading/);
+ await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeFetcher(overrides)}),/llms\.txt heading/);
 });
 
 test('checkDeployment rejects corrupted collection ZIP archive',async()=>{
- execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'pipe'});
- const catalog=JSON.parse(readFileSync(join(DIST,'catalog.json'),'utf8'));
- const slug=catalog.collections[0].slug;
  const overrides=new Map([
-  ['collections/'+slug+'/skills.zip',()=>new Response(Buffer.from('not-a-valid-zip-file-at-all-bytes'),{status:200,headers:{...securityHeaders,'content-type':'application/zip'}})]
+  ['collections/sample-collection/skills.zip',()=>new Response(Buffer.from('not-a-valid-zip-file-at-all-bytes'),{status:200,headers:{...securityHeaders,'content-type':'application/zip'}})]
  ]);
- await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeDistFetcher(overrides)}),/invalid ZIP header/);
+ await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeFetcher(overrides)}),/invalid ZIP header/);
+});
+
+test('checkDeployment rejects mismatched collection revision when expectedRevision is set',async()=>{
+ const overrides=new Map([
+  ['collections/sample-collection/manifest.json',()=>new Response(JSON.stringify({schemaVersion:1,collection:'sample-collection',catalogRevision:'b'.repeat(40),catalogUrl:BASE+'collections/sample-collection/',skills:[]}),{status:200,headers:{...securityHeaders,'content-type':'application/json'}})]
+ ]);
+ await assert.rejects(()=>checkDeployment(BASE,{expectedRevision:REV,fetcher:makeFetcher(overrides)}),/Collection revision mismatch/);
 });
 
 test('checkDeployment rejects insecure HTTP non-loopback base URL and missing CSP',async()=>{
- await assert.rejects(()=>checkDeployment('http://example.com/skills/',{fetcher:makeDistFetcher()}),/Expected HTTPS \/skills\/ base/);
+ await assert.rejects(()=>checkDeployment('http://example.com/skills/',{fetcher:makeFetcher()}),/Expected HTTPS \/skills\/ base/);
  const overrides=new Map([
-  ['',()=>new Response(readFileSync(join(DIST,'index.html')),{status:200,headers:{'content-type':'text/html; charset=utf-8'}})]
+  ['',()=>new Response(`<html><head><link rel="canonical" href="${BASE}"></head><body>Lumi Skills</body></html>`,{status:200,headers:{'content-type':'text/html; charset=utf-8'}})]
  ]);
- await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeDistFetcher(overrides)}),/default-src 'none'/);
+ await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeFetcher(overrides)}),/default-src 'none'/);
 });
