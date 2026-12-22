@@ -25,6 +25,20 @@ export async function checkDeployment(base=canonical,{expectedRevision,fetcher=f
  const sitemap=await (await request('sitemap.xml',200,/xml/)).text();assert.ok(sitemap.includes('<loc>'+canonical+'</loc>'));
  await request('style.css',200,/text\/css/);
  await request('agent-guide/',200,/text\/html/);
+ const llms=await (await request('llms.txt',200,/text\/plain/)).text();
+ assert.ok(llms.startsWith('# Lumi Skills'),'llms.txt heading');
+ assert.ok(llms.includes(canonical+'catalog.json'),'llms.txt catalog link');
+ assert.ok(llms.includes(canonical+'guard/'),'llms.txt SkillGuard link');
+ const guardPage=await (await request('guard/',200,/text\/html/)).text();
+ assert.ok(guardPage.includes('rel="canonical" href="'+canonical+'guard/"'),'guard canonical');
+ assert.ok(sitemap.includes('<loc>'+canonical+'guard/</loc>'),'guard sitemap entry');
+ const guardManifest=await (await request('guard/manifest.json',200,/application\/json/)).json();
+ assert.equal(guardManifest.schemaVersion,1,'guard manifest schemaVersion');
+ assert.equal(guardManifest.artifact,canonical+'guard/skillguard.mjs.txt','guard artifact url');
+ assert.match(guardManifest.sha256,/^[a-f0-9]{64}$/,'guard manifest sha256');
+ if(expectedRevision)assert.equal(guardManifest.revision,expectedRevision,'SkillGuard revision mismatch');
+ const guardBytes=Buffer.from(await (await request('guard/skillguard.mjs.txt',200,/text\/plain/)).arrayBuffer());
+ assert.equal(createHash('sha256').update(guardBytes).digest('hex'),guardManifest.sha256,'SkillGuard artifact hash mismatch');
  await request('definitely-not-a-real-lumi-skill-404/',404);
  for(const e of catalog.skills){
   assert.match(e.slug,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -43,7 +57,21 @@ export async function checkDeployment(base=canonical,{expectedRevision,fetcher=f
    assert.equal('sha256:'+createHash('sha256').update(bytes).digest('hex'),e.sourceKey);
   }else assert.equal(m.artifact,null);
  }
- return {checks:checks.length,skills:catalog.skills.length,base:root.href};
+ const collections=Array.isArray(catalog.collections)?catalog.collections:[];
+ for(const c of collections){
+  assert.match(c.slug,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  const colPath='collections/'+c.slug+'/';
+  const cm=await (await request(colPath+'manifest.json',200,/application\/json/)).json();
+  assert.equal(cm.schemaVersion,1,'collection manifest schemaVersion');
+  assert.equal(cm.collection,c.slug,'collection manifest slug');
+  assert.equal(cm.catalogUrl,canonical+colPath,'collection catalogUrl');
+  if(expectedRevision)assert.equal(cm.catalogRevision,expectedRevision,'Collection revision mismatch');
+  if(Array.isArray(cm.skills)&&cm.skills.some(s=>s.includedPath)){
+   const zipBytes=Buffer.from(await (await request(colPath+'skills.zip',200,/application\/zip/)).arrayBuffer());
+   assert.ok(zipBytes.length>=22&&zipBytes.readUInt32LE(0)===0x04034b50,colPath+'skills.zip invalid ZIP header');
+  }
+ }
+ return {checks:checks.length,skills:catalog.skills.length,collections:collections.length,base:root.href};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const base=process.argv[2]??canonical;
