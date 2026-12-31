@@ -2,14 +2,22 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 const canonical='https://runlumi.app/skills/';
-export async function checkDeployment(base=canonical,{expectedRevision,fetcher=fetch}={}){
+export async function checkDeployment(base=canonical,{expectedRevision,fetcher=fetch,retries=0,retryDelayMs=2000}={}){
  const root=new URL(base);
  if(root.pathname!=='/skills/'||root.search||root.hash||root.username||root.password||!(root.protocol==='https:'||(root.protocol==='http:'&&['127.0.0.1','localhost'].includes(root.hostname))))throw Error('Expected HTTPS /skills/ base or a loopback preview');
+ if(!Number.isInteger(retries)||retries<0||retries>5)throw Error('retries must be an integer between 0 and 5');
+ if(!Number.isInteger(retryDelayMs)||retryDelayMs<0||retryDelayMs>30000)throw Error('retryDelayMs must be an integer between 0 and 30000');
  const checks=[];
  async function request(path,status=200,type){
   const url=new URL(path,root);
   assert.equal(url.origin,root.origin,'Unexpected origin');
-  const res=await fetcher(url,{redirect:'manual',signal:AbortSignal.timeout(15000)});
+  let res;
+  for(let attempt=0;attempt<=retries;attempt++){
+   res=await fetcher(url,{redirect:'manual',signal:AbortSignal.timeout(15000)});
+   if(res.status===status||status!==200||attempt===retries||![404,502,503,504].includes(res.status))break;
+   await res.arrayBuffer().catch(()=>{});
+   if(retryDelayMs>0)await new Promise(r=>setTimeout(r,retryDelayMs*(attempt+1)));
+  }
   assert.equal(res.status,status,path+' status');
   if(type)assert.match(res.headers.get('content-type')??'',type,path+' content type');
   checks.push(path||'/skills/');
@@ -88,5 +96,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const expectedRevision=process.argv[3]??process.env.EXPECTED_REVISION;
  if(expectedRevision&&!/^[a-f0-9]{40}$/.test(expectedRevision))throw Error('Expected a full commit SHA');
  if(!expectedRevision&&new URL(base).protocol==='https:')throw Error('Provide the expected deployed commit SHA for a production check');
- console.log(JSON.stringify(await checkDeployment(base,{expectedRevision}),null,2));
+ console.log(JSON.stringify(await checkDeployment(base,{expectedRevision,retries:new URL(base).protocol==='https:'?3:0}),null,2));
 }

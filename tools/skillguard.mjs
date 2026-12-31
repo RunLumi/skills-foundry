@@ -157,7 +157,6 @@ export function diffProjects(beforeProject,afterProject){
 // inventory; no instruction bodies or reference contents are included.
 export function renderDiffMarkdown(result,{maxEntries=100}={}){
  check(Number.isSafeInteger(maxEntries)&&maxEntries>=0&&maxEntries<=1000,'Invalid report entry limit');
- const fence=String.fromCharCode(96).repeat(3);
  const rows=[
   ...result.added.map(x=>({kind:'+',path:x.path,type:'file'})),
   ...result.removed.map(x=>({kind:'-',path:x.path,type:'file'})),
@@ -176,6 +175,9 @@ export function renderDiffMarkdown(result,{maxEntries=100}={}){
   ['Other inventoried files',other.map(x=>x.kind+' '+x.path)],
   ['Canonical aliases',aliases],['Skill roots',roots]
  ];
+ const rawFence=sections.flatMap(([,items])=>items).reduce((max,s)=>{const matches=String(s).match(/`+/g);return matches?Math.max(max,...matches.map(m=>m.length)):max;},2);
+ const fence='`'.repeat(rawFence+1);
+ const cleanLine=s=>String(s).replace(/[\x00-\x1f\x7f]/g,c=>'\\x'+c.charCodeAt(0).toString(16).padStart(2,'0'));
  const total=sections.reduce((n,s)=>n+s[1].length,0);
  const lines=['## SkillGuard review','',
   result.matches?'**No inventoried byte or path drift.**':'**Skill changes need review.**','',
@@ -189,7 +191,7 @@ export function renderDiffMarkdown(result,{maxEntries=100}={}){
   let remaining=maxEntries,shown=0;
   for(const [title,items] of sections){
    if(!items.length||remaining===0)continue;
-   const selected=items.slice(0,remaining);remaining-=selected.length;shown+=selected.length;
+   const selected=items.slice(0,remaining).map(cleanLine);remaining-=selected.length;shown+=selected.length;
    lines.push('### '+title,'',fence+'text',...selected,fence,'');
   }
   if(shown<total)lines.push('Report limited to '+shown+' of '+total+' inventory changes. Run the same comparison with --json for the complete result.','');
@@ -222,7 +224,7 @@ function parse(argv){
   const option=args[i];check(!seen.has(option),'Duplicate option: '+option);seen.add(option);
   if(option==='--json'){asJson=true;continue;}
   if(option==='--markdown'){asMarkdown=true;continue;}
-  check(['--project','--baseline','--against'].includes(option)&&i+1<args.length&&!args[i+1].startsWith('--'),'Unknown option or missing value: '+option);
+  check(['--project','--baseline','--against'].includes(option)&&i+1<args.length&&!args[i+1].startsWith('--')&&args[i+1].length>0,'Unknown option or missing value: '+option);
   const v=args[++i];if(option==='--project')project=v;else if(option==='--baseline')baseline=v;else against=v;
  }
  check(!baseline||command==='check','--baseline is only valid for check');

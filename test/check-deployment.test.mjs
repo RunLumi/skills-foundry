@@ -123,3 +123,32 @@ test('checkDeployment rejects insecure HTTP non-loopback base URL and missing CS
  ]);
  await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeFetcher(badOg)}),/Invalid OG preview PNG/);
 });
+
+test('checkDeployment retries transient 404/503 responses and validates retry bounds',async()=>{
+ const baseFetcher=makeFetcher();
+ let ogHits=0;
+ const flakyFetcher=async(url,init)=>{
+  if(new URL(url).pathname==='/skills/og/lumi-skills.png'&&ogHits++<2){
+   return new Response('propagating',{status:ogHits===1?404:503,headers:securityHeaders});
+  }
+  return baseFetcher(url,init);
+ };
+ const result=await checkDeployment(BASE,{expectedRevision:REV,fetcher:flakyFetcher,retries:2,retryDelayMs:0});
+ assert.equal(result.checks,16);
+ assert.equal(ogHits,3);
+ ogHits=0;
+ await assert.rejects(()=>checkDeployment(BASE,{expectedRevision:REV,fetcher:flakyFetcher,retries:0,retryDelayMs:0}),/og\/lumi-skills\.png status/);
+ await assert.rejects(()=>checkDeployment(BASE,{fetcher:baseFetcher,retries:6}),/retries must be an integer/);
+ await assert.rejects(()=>checkDeployment(BASE,{fetcher:baseFetcher,retryDelayMs:-1}),/retryDelayMs must be an integer/);
+});
+
+test('checkDeployment does not retry expected 404 probe',async()=>{
+ const baseFetcher=makeFetcher();
+ let missingHits=0;
+ const trackingFetcher=async(url,init)=>{
+  if(new URL(url).pathname.includes('definitely-not-a-real-lumi-skill-404'))missingHits++;
+  return baseFetcher(url,init);
+ };
+ await checkDeployment(BASE,{expectedRevision:REV,fetcher:trackingFetcher,retries:3,retryDelayMs:0});
+ assert.equal(missingHits,1);
+});

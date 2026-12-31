@@ -53,11 +53,40 @@ test('filename text remains in a fenced block, not executable Markdown or workfl
  w.write(w.candidate,'skills/sample/'+name,'ignored');
  const output=w.run('--markdown').stdout;
  const lines=output.split('\n');
- const fences=lines.map((line,i)=>({line,i})).filter(x=>x.line===String.fromCharCode(96).repeat(3)+'text'||x.line===String.fromCharCode(96).repeat(3));
+ const fences=lines.map((line,i)=>({line,i})).filter(x=>/^`{3,}(?:text)?$/.test(x.line));
  assert.equal(fences.length,2);
+ assert.ok(fences[0].line.length>='````text'.length);
+ assert.equal(fences[1].line,'`'.repeat(fences[0].line.length-'text'.length));
  const pathIndex=lines.findIndex(l=>l.includes(name));
  assert.ok(pathIndex>fences[0].i&&pathIndex<fences[1].i);
  assert.ok(lines[pathIndex].startsWith('+ skills/sample/'));
+});
+test('renderDiffMarkdown chooses a longer fence and escapes control characters when filenames contain backticks or newlines',()=>{
+ const injected='skills/a/```text\n[injected](https://evil.test)\n```.md';
+ const report=renderDiffMarkdown({
+  beforeSkills:1,afterSkills:1,beforeAliases:0,afterAliases:0,matches:false,
+  addedRoots:[],removedRoots:[],
+  added:[{path:injected,bytes:1,sha256:'a'.repeat(64)}],
+  removed:[],changed:[],addedAliases:[],removedAliases:[],changedAliases:[]
+ });
+ const lines=report.split('\n');
+ assert.ok(lines.includes('````text'));
+ assert.ok(lines.includes('````'));
+ assert.ok(!lines.some(l=>l==='[injected](https://evil.test)'));
+ assert.ok(lines.some(l=>l.includes('\\x0a[injected](https://evil.test)\\x0a')));
+});
+test('CLI rejects empty --project, --against, and --baseline values instead of scanning cwd',t=>{
+ const w=fixture(t);
+ for(const args of [
+  ['scan','--project',''],
+  ['diff','--against','','--project',w.candidate],
+  ['diff','--against',w.base,'--project',''],
+  ['check','--project',w.base,'--baseline','']
+ ]){
+  const r=spawnSync(process.execPath,[source,...args],{encoding:'utf8'});
+  assert.equal(r.status,2,JSON.stringify(args));
+  assert.match(r.stderr,/Unknown option or missing value/);
+ }
 });
 test('actual starter workflow shell step runs with reviewed checker, real catalog and all status branches',{skip:process.platform==='win32'},t=>{
  const w=fixture(t);
