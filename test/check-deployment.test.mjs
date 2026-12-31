@@ -15,6 +15,7 @@ function makeFixtureRoutes(){
  const skillKey='sha256:'+sha256(skillBytes);
  const guardBytes=Buffer.from('// sample skillguard\n');
  const guardSha=sha256(guardBytes);
+ const ogPng=Buffer.alloc(3000);ogPng[0]=0x89;ogPng.write('PNG\r\n\x1a\n',1,'latin1');ogPng.writeUInt32BE(1200,16);ogPng.writeUInt32BE(630,20);
  const zipBytes=Buffer.concat([Buffer.from([0x50,0x4b,0x03,0x04]),Buffer.alloc(24)]);
  const catalog={
   schemaVersion:2,
@@ -31,7 +32,8 @@ function makeFixtureRoutes(){
  const htmlResp=body=>new Response(body,{status:200,headers:{...securityHeaders,'content-type':'text/html; charset=utf-8'}});
  const textResp=body=>new Response(body,{status:200,headers:{...securityHeaders,'content-type':'text/plain; charset=utf-8'}});
  return new Map([
-  ['',()=>htmlResp(`<html><head><link rel="canonical" href="${BASE}"></head><body>Lumi Skills</body></html>`)],
+  ['',()=>htmlResp(`<html><head><link rel="canonical" href="${BASE}"><meta property="og:image" content="${BASE}og/lumi-skills.png"><meta name="twitter:card" content="summary_large_image"></head><body>Lumi Skills</body></html>`)],
+  ['og/lumi-skills.png',()=>new Response(ogPng,{status:200,headers:{...securityHeaders,'content-type':'image/png'}})],
   ['catalog.json',()=>jsonResp(catalog)],
   ['sitemap.xml',()=>new Response(sitemap,{status:200,headers:{...securityHeaders,'content-type':'application/xml'}})],
   ['style.css',()=>new Response('body{}',{status:200,headers:{...securityHeaders,'content-type':'text/css; charset=utf-8'}})],
@@ -40,7 +42,7 @@ function makeFixtureRoutes(){
   ['guard/',()=>htmlResp(`<html><head><link rel="canonical" href="${BASE}guard/"></head><body>SkillGuard</body></html>`)],
   ['guard/manifest.json',()=>jsonResp({schemaVersion:1,name:'Lumi SkillGuard',revision:REV,artifact:BASE+'guard/skillguard.mjs.txt',sha256:guardSha})],
   ['guard/skillguard.mjs.txt',()=>textResp(guardBytes)],
-  ['skill/'+slug+'/',()=>htmlResp(`<html><head><link rel="canonical" href="${BASE}skill/${slug}/"></head><body>Sample</body></html>`)],
+  ['skill/'+slug+'/',()=>htmlResp(`<html><head><link rel="canonical" href="${BASE}skill/${slug}/"><meta property="og:image" content="${BASE}og/lumi-skills.png"></head><body>Sample</body></html>`)],
   ['skill/'+slug+'/manifest.json',()=>jsonResp({slug,catalogRevision:REV,source:{key:skillKey},artifact:{url:BASE+'download/'+slug+'/SKILL.txt'}})],
   ['download/'+slug+'/SKILL.txt',()=>textResp(skillBytes)],
   ['collections/'+colSlug+'/manifest.json',()=>jsonResp({schemaVersion:1,collection:colSlug,catalogRevision:REV,catalogUrl:BASE+'collections/'+colSlug+'/',skills:[{slug,includedPath:'skills/'+slug+'/SKILL.md'}]})],
@@ -64,7 +66,7 @@ test('checkDeployment validates SkillGuard, llms.txt, skills and collection pack
  const result=await checkDeployment(BASE,{expectedRevision:REV,fetcher:makeFetcher()});
  assert.equal(result.skills,1);
  assert.equal(result.collections,1);
- assert.equal(result.checks,15);
+ assert.equal(result.checks,16);
 });
 
 test('checkDeployment rejects tampered SkillGuard CLI bytes',async()=>{
@@ -108,4 +110,16 @@ test('checkDeployment rejects insecure HTTP non-loopback base URL and missing CS
   ['',()=>new Response(`<html><head><link rel="canonical" href="${BASE}"></head><body>Lumi Skills</body></html>`,{status:200,headers:{'content-type':'text/html; charset=utf-8'}})]
  ]);
  await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeFetcher(overrides)}),/default-src 'none'/);
+ const missingAnalyticsHost=new Map([
+  ['',()=>new Response(`<html><head><link rel="canonical" href="${BASE}"></head><body>Lumi Skills</body></html>`,{status:200,headers:{...securityHeaders,'Content-Security-Policy':"default-src 'none'; connect-src https://www.google-analytics.com https://*.google-analytics.com; img-src 'self'",'content-type':'text/html; charset=utf-8'}})]
+ ]);
+ await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeFetcher(missingAnalyticsHost)}),/analytics\.google\.com/);
+ const adHostCsp=new Map([
+  ['',()=>new Response(`<html><head><link rel="canonical" href="${BASE}"></head><body>Lumi Skills</body></html>`,{status:200,headers:{...securityHeaders,'Content-Security-Policy':securityHeaders['Content-Security-Policy']+' https://doubleclick.net','content-type':'text/html; charset=utf-8'}})]
+ ]);
+ await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeFetcher(adHostCsp)}),/exclude advertising hosts/);
+ const badOg=new Map([
+  ['og/lumi-skills.png',()=>new Response(Buffer.from('not a png'),{status:200,headers:{...securityHeaders,'content-type':'image/png'}})]
+ ]);
+ await assert.rejects(()=>checkDeployment(BASE,{fetcher:makeFetcher(badOg)}),/Invalid OG preview PNG/);
 });

@@ -72,4 +72,22 @@ test('static build has valid local links, canonical URLs, exact downloads and no
  assert.ok(read('submit/index.html').includes('Prepare nomination details'));
  assert.ok(read('lint/index.html').includes('Nothing is uploaded or executed'));
  assert.ok(!read('index.html').includes('Verified safe'));
+ const ogPng=readFileSync(file('og/lumi-skills.png'));
+ assert.equal(ogPng.subarray(1,4).toString('latin1'),'PNG');
+ assert.deepEqual([ogPng.readUInt32BE(16),ogPng.readUInt32BE(20)],[1200,630]);
+ assert.ok(ogPng.length<200_000,'OG preview PNG stays compact for chat apps');
+ for(const url of sitemap){
+  const html=readFileSync(file(url.slice(origin.length)),'utf8');
+  assert.ok(html.includes('property="og:image" content="'+origin+'og/lumi-skills.png"'),url+' missing og:image');
+  assert.ok(html.includes('name="twitter:card" content="summary_large_image"'),url+' missing twitter:card');
+ }
+ const headers=read('_headers');
+ const directive=name=>headers.match(new RegExp('Content-Security-Policy: .*?'+name+' ([^;]+)'))?.[1].split(' ')??[];
+ assert.ok(directive('script-src').includes('https://www.googletagmanager.com'));
+ for(const name of ['connect-src','img-src']){
+  for(const host of ['https://www.google-analytics.com','https://region1.google-analytics.com','https://*.google-analytics.com','https://analytics.google.com','https://*.analytics.google.com']){
+   assert.ok(directive(name).includes(host),name+' missing '+host);
+  }
+ }
+ assert.ok(!/doubleclick|google\.com\/ads|\*\.google\.com|www\.google\.com/.test(headers),'CSP must exclude advertising hosts');
 });
