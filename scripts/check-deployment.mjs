@@ -18,8 +18,17 @@ export async function checkDeployment(base=canonical,{expectedRevision,fetcher=f
  const exact=await fetcher(new URL('/skills',root),{redirect:'manual',signal:AbortSignal.timeout(15000)});
  if(exact.status!==200){assert.ok([301,302,307,308].includes(exact.status),'Exact path must redirect or resolve');const location=exact.headers.get('location');assert.ok(location);assert.equal(new URL(location,root).href,root.href);}
  const home=await request('',200,/text\/html/);
- assert.match(home.headers.get('content-security-policy')??'',/default-src 'none'/);
+ const csp=home.headers.get('content-security-policy')??'';
+ assert.match(csp,/default-src 'none'/);
+ const directive=name=>csp.match(new RegExp('(?:^|;\\s*)'+name+' ([^;]+)'))?.[1].split(' ')??[];
+ for(const name of ['connect-src','img-src'])for(const host of ['https://*.google-analytics.com','https://analytics.google.com','https://*.analytics.google.com'])assert.ok(directive(name).includes(host),name+' must allow '+host);
+ assert.ok(!/doubleclick|google\.com\/ads|\*\.google\.com|www\.google\.com/.test(csp),'CSP must exclude advertising hosts');
  const html=await home.text();assert.ok(html.includes('rel="canonical" href="'+canonical+'"'));assert.ok(html.includes('Lumi Skills'));
+ const ogUrl=canonical+'og/lumi-skills.png';
+ assert.ok(html.includes('property="og:image" content="'+ogUrl+'"'),'og:image tag');
+ assert.ok(html.includes('name="twitter:card" content="summary_large_image"'),'twitter:card tag');
+ const ogPng=Buffer.from(await (await request('og/lumi-skills.png',200,/image\/png/)).arrayBuffer());
+ assert.ok(ogPng.length>1024&&ogPng.length<200_000&&ogPng.subarray(1,4).toString('latin1')==='PNG'&&ogPng.readUInt32BE(16)===1200&&ogPng.readUInt32BE(20)===630,'Invalid OG preview PNG');
  const catalog=await (await request('catalog.json',200,/application\/json/)).json();
  assert.equal(catalog.schemaVersion,2);assert.ok(catalog.skills.length>0);
  const sitemap=await (await request('sitemap.xml',200,/xml/)).text();assert.ok(sitemap.includes('<loc>'+canonical+'</loc>'));
@@ -46,6 +55,7 @@ export async function checkDeployment(base=canonical,{expectedRevision,fetcher=f
   assert.equal(e.manifestUrl,canonical+page+'manifest.json');
   const content=await (await request(page,200,/text\/html/)).text();
   assert.ok(content.includes('rel="canonical" href="'+canonical+page+'"'));
+ assert.ok(content.includes('property="og:image" content="'+ogUrl+'"'),page+' og:image tag');
   assert.ok(sitemap.includes('<loc>'+canonical+page+'</loc>'));
   const m=await (await request(page+'manifest.json',200,/application\/json/)).json();
   assert.equal(m.slug,e.slug);assert.equal(m.source.key,e.sourceKey);
