@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {cpSync,existsSync,mkdtempSync,rmSync,symlinkSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
 import {loadRegistry} from '../scripts/registry.mjs';
 import {loadEvidence,validateEvidence,summarizeRun} from '../scripts/evidence.mjs';
 import {createPlan,validatePlan,operatorTasks,responseTemplate,blindPacket,gradeTemplate,finalizeRun,fingerprint,validRunId} from '../scripts/eval-kit.mjs';
@@ -57,4 +61,24 @@ test('opposite condition assignment and order are supported',()=>{
  const other=createPlan(e,b,'other-run',1,()=>0),r=responseTemplate(other);r.sanitized=true;r.responses=r.responses.map(x=>({...x,text:'Synthetic '+x.id}));
  const packet=blindPacket(other,b,r),g=gradeTemplate(packet);g.grader='Test';g.confirmed=true;g.grades=g.grades.map(x=>({...x,outcome:x.id.endsWith('-a')?'pass':'fail',rationale:'Synthetic'}));
  assert.ok(finalizeRun(other,e,b,d,r,packet,g).run.trials.every(t=>t.baseline&&!t.withSkill));
+});
+test('eval-cli rejects non-canonical repeats and dangling workspace symlinks',t=>{
+ const cli=resolve('scripts/eval-cli.mjs');
+ for(const bad of ['0x2','1.0',' 1 ','1e1','+1']){
+  const res=spawnSync(process.execPath,[cli,'prepare',b.id,'cli-bad-repeat',bad],{encoding:'utf8'});
+  assert.equal(res.status,1,bad);
+  assert.match(res.stderr,/positive integer/,bad);
+ }
+ if(process.platform!=='win32'){
+  const dir=mkdtempSync(join(tmpdir(),'lumi-eval-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  cpSync(resolve('registry'),join(dir,'registry'),{recursive:true});
+  cpSync(resolve('skills'),join(dir,'skills'),{recursive:true});
+  const missingTarget=join(dir,'missing-target');
+  symlinkSync(missingTarget,join(dir,'.eval-workspace'));
+  const res=spawnSync(process.execPath,[cli,'prepare',b.id,'cli-dangling','1'],{cwd:dir,encoding:'utf8'});
+  assert.equal(res.status,1);
+  assert.match(res.stderr,/Expected ordinary directory: \.eval-workspace/);
+  assert.equal(existsSync(missingTarget),false);
+ }
 });
