@@ -80,7 +80,7 @@ test('rejects traversal, malformed lock, duplicates and case collisions',t=>{
  const {root,write}=project(t);
  write('skills/example/SKILL.md','original');
  const lock=scanProject(root),file=lock.files[0];
- for(const p of ['../secret','skills/../secret','skills//secret','skills/a\\b','skills/CON','skills/a:stream'])assert.throws(()=>validateLock({...lock,files:[{...file,path:p}]}));
+ for(const p of ['../secret','skills/../secret','skills//secret','skills/a\\b','skills/CON','skills/a:stream','skills/a\x9bb','skills/a\u2028b','skills/a\u2029b','skills/a\u202egnp.dm','skills/a\u2066b','skills/a\u061cb','skills/a\u200eb','skills/a\u200fb'])assert.throws(()=>validateLock({...lock,files:[{...file,path:p}]}),p);
  assert.throws(()=>validateLock({...lock,files:[file,file]}));
  assert.throws(()=>validateLock({...lock,files:[{...file,sha256:'fake'}]}));
  assert.throws(()=>validateLock({...lock,roots:['other']}));
@@ -93,5 +93,15 @@ test('large files and nonportable names fail closed',t=>{
  write('skills/example/big.bin',Buffer.alloc(8*1024*1024+1));
  assert.throws(()=>scanProject(root),/budget/);
  rmSync(join(root,'skills/example/big.bin'));
- if(process.platform!=='win32'){write('skills/example/bad:name','no');assert.throws(()=>scanProject(root),/nonportable/);}
+ if(process.platform!=='win32'){
+  write('skills/example/bad:name','no');assert.throws(()=>scanProject(root),/nonportable/);
+  rmSync(join(root,'skills/example/bad:name'));
+  for(const bad of ['bad\u202egnp.dm','bad\u2028line','bad\x9bcsi','bad\u2066iso']){
+   write('skills/example/'+bad,'no');assert.throws(()=>scanProject(root),/nonportable/);
+   rmSync(join(root,'skills/example/'+bad));
+  }
+  const nfc='hướng-dẫn.md'.normalize('NFC');
+  write('skills/example/'+nfc,'ok');
+  assert.ok(scanProject(root).files.some(f=>f.path==='skills/example/'+nfc));
+ }
 });

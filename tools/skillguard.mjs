@@ -13,8 +13,11 @@ const sha=/^[a-f0-9]{64}$/;
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
 const check=(ok,msg)=>{if(!ok)throw Error(msg);};
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+const UNSAFE_CONTROL=/[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/;
+const UNSAFE_CONTROL_GLOBAL=new RegExp(UNSAFE_CONTROL.source,'g');
+const escapeControl=s=>String(s).replace(UNSAFE_CONTROL_GLOBAL,c=>{const n=c.charCodeAt(0);return n<=0xff?'\\x'+n.toString(16).padStart(2,'0'):'\\u'+n.toString(16).padStart(4,'0');});
 // Intentionally reject ambiguous, nonportable paths rather than silently skip.
-const safeSegment=s=>typeof s==='string'&&s.length>0&&s.length<=255&&s!=='.'&&s!=='..'&&!/[\/\\:\x00-\x1f\x7f<>|"*?]/.test(s)&&!/[. ]$/.test(s)&&! /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(s)&&s===s.normalize('NFC');
+const safeSegment=s=>typeof s==='string'&&s.length>0&&s.length<=255&&s!=='.'&&s!=='..'&&!/[\/\\:<>|"*?]/.test(s)&&!UNSAFE_CONTROL.test(s)&&!/[. ]$/.test(s)&&! /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(s)&&s===s.normalize('NFC');
 const safePath=p=>typeof p==='string'&&p.length<=1024&&p.split('/').every(safeSegment);
 // The ONLY accepted symbolic-link topology is a direct, same-name alias
 // from a supported agent root into the independently scanned canonical root.
@@ -177,7 +180,6 @@ export function renderDiffMarkdown(result,{maxEntries=100}={}){
  ];
  const rawFence=sections.flatMap(([,items])=>items).reduce((max,s)=>{const matches=String(s).match(/`+/g);return matches?Math.max(max,...matches.map(m=>m.length)):max;},2);
  const fence='`'.repeat(rawFence+1);
- const cleanLine=s=>String(s).replace(/[\x00-\x1f\x7f]/g,c=>'\\x'+c.charCodeAt(0).toString(16).padStart(2,'0'));
  const total=sections.reduce((n,s)=>n+s[1].length,0);
  const lines=['## SkillGuard review','',
   result.matches?'**No inventoried byte or path drift.**':'**Skill changes need review.**','',
@@ -194,7 +196,7 @@ export function renderDiffMarkdown(result,{maxEntries=100}={}){
    if(!remaining)break;
    // Reserve a path for each later category, retaining priority for tiny limits.
    const later=populated.length-index-1;
-   const selected=items.slice(0,Math.max(1,remaining-later)).map(cleanLine);
+   const selected=items.slice(0,Math.max(1,remaining-later)).map(escapeControl);
    remaining-=selected.length;shown+=selected.length;
    lines.push('### '+title,'',fence+'text',...selected,fence,'');
   }
