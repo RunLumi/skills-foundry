@@ -1,9 +1,10 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {LINE_CONTROL,validSourceKey} from '../website/workbench-core.js';
 export function benchmarkKey(b){return 'sha256:'+createHash('sha256').update(JSON.stringify([b.id,b.slug,b.version,b.title,b.cases.map(c=>[c.id,c.input,c.criterion])])).digest('hex');}
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const text=(x,max=500)=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x);
+const text=(x,max=500)=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=max&&!LINE_CONTROL.test(x);
 const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!Number.isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const unique=(items,key,label)=>{const seen=new Set();for(const item of items){const k=key(item);if(seen.has(k))throw Error('Duplicate '+label+': '+k);seen.add(k);}};
 const check=(ok,msg)=>{if(!ok)throw Error(msg);};
@@ -27,7 +28,7 @@ export function summarizeRun(run){
   const regressed=run.trials.filter(t=>t.baseline&&!t.withSkill).length;
   return {n,baseline,withSkill,improved,regressed,deltaPoints:Math.round((withSkill-baseline)*1000/n)/10};
 }
-const sourceKey=x=>typeof x==='string'&&(/^sha256:[a-f0-9]{64}$/.test(x)||/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/blob\/[a-f0-9]{40}\/(?:[A-Za-z0-9_.-]+\/)*SKILL\.md$/.test(x));
+const sourceKey=validSourceKey;
 export function validateEvidence(data,entries,benchmarks){
   check(data&&Array.isArray(data.reviews)&&Array.isArray(data.runs),'Evidence requires reviews and runs arrays');
   const bySlug=new Map(entries.map(e=>[e.slug,e]));
