@@ -80,7 +80,7 @@ test('filename text remains in a fenced block, not executable Markdown or workfl
  assert.ok(lines[pathIndex].startsWith('+ skills/sample/'));
 });
 test('renderDiffMarkdown chooses a longer fence and escapes control characters when filenames contain backticks or newlines',()=>{
- const injected='skills/a/```text\n[injected](https://evil.test)\n```.md';
+ const injected='skills/a/```text\n[injected](https://evil.test)\n\x9b31m\u2028\u2029\u202egnp.dm\u2066\u061c\u200f```.md';
  const report=renderDiffMarkdown({
   beforeSkills:1,afterSkills:1,beforeAliases:0,afterAliases:0,matches:false,
   addedRoots:[],removedRoots:[],
@@ -91,7 +91,8 @@ test('renderDiffMarkdown chooses a longer fence and escapes control characters w
  assert.ok(lines.includes('````text'));
  assert.ok(lines.includes('````'));
  assert.ok(!lines.some(l=>l==='[injected](https://evil.test)'));
- assert.ok(lines.some(l=>l.includes('\\x0a[injected](https://evil.test)\\x0a')));
+ assert.ok(lines.some(l=>l.includes('\\x0a[injected](https://evil.test)\\x0a\\x9b31m\\u2028\\u2029\\u202egnp.dm\\u2066\\u061c\\u200f')));
+ assert.ok(!/[\x9b\u061c\u200f\u2028\u2029\u202e\u2066]/.test(report));
 });
 test('CLI rejects empty --project, --against, and --baseline values instead of scanning cwd',t=>{
  const w=fixture(t);
