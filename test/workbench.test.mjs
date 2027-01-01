@@ -34,3 +34,21 @@ test('manual recorder produces schema-valid paired record tied to exact source a
 test('manual recorder rejects missing outcomes, duplicates, missing confirmation and invalid dates',()=>{
  for(const bad of [{confirmed:false},{date:'2026-02-30'},{trials:evaluation.trials.slice(1)},{trials:evaluation.trials.map((x,i)=>i?x:{...x,withSkill:''})},{trials:evaluation.trials.map(x=>({...x,caseId:b.cases[0].id}))},{reviewer:''}])assert.throws(()=>makeEvaluation(packet,{...evaluation,...bad}));
 });
+test('studio, registry and manual recorder reject Unicode line separators and malformed evaluation packets',()=>{
+ for(const bad of [{name:'Example\u2028Review'},{author:'Author\u2029Name'},{permissions:'Read\u2028files'}])assert.throws(()=>makeSubmission({...input,...bad}));
+ const {entry}=makeSubmission(input);
+ for(const bad of [{name:'Bad\u2028Name'},{author:'Bad\u2029Author'},{license:'MIT\u2028'},{permissions:['Read\u2029files']}])assert.throws(()=>validateRegistry([{...entry,...bad}]));
+ const sha40='a'.repeat(40);
+ const badPackets=[
+  {...packet,skill:{...packet.skill,sourceKey:'not-a-source-key'}},
+  {...packet,skill:{...packet.skill,sourceKey:'https://github.com/org/repo/blob/main/SKILL.md'}},
+  {...packet,skill:{...packet.skill,sourceKey:`https://github.com/org/repo/blob/${sha40}/../SKILL.md`}},
+  {...packet,skill:{...packet.skill,sourceKey:`https://github.com/org/../blob/${sha40}/SKILL.md`}},
+  {...packet,skill:{...packet.skill,sourceKey:`https://github.com/-org/repo/blob/${sha40}/SKILL.md`}},
+  {...packet,benchmark:{...packet.benchmark,id:'Bad_ID'}},
+  {...packet,benchmark:{...packet.benchmark,version:0}},
+  {...packet,benchmark:{...packet.benchmark,cases:[...packet.benchmark.cases,packet.benchmark.cases[0]]}},
+  {...packet,benchmark:{...packet.benchmark,cases:Array.from({length:101},(_,i)=>({id:`case-${i+1}`,input:'x',criterion:'y'}))}},
+ ];
+ for(const badPacket of badPackets)assert.throws(()=>makeEvaluation(badPacket,evaluation));
+});

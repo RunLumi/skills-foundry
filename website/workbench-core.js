@@ -3,10 +3,19 @@ import {lintSkill} from './skill-lint.js';
 export const categories=['engineering','growth','research','productivity','design'];
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const sha=/^sha256:[a-f0-9]{64}$/;
+export const LINE_CONTROL=/[\x00-\x1f\x7f\u2028\u2029]/;
+const githubSource=/^https:\/\/github\.com\/([A-Za-z0-9][A-Za-z0-9-]{0,38})\/([A-Za-z0-9_.-]+)\/blob\/[a-f0-9]{40}\/((?:[A-Za-z0-9_.-]+\/)*)SKILL\.md$/;
+export function validSourceKey(value){
+ if(typeof value!=='string')return false;
+ if(sha.test(value))return true;
+ const m=githubSource.exec(value);
+ if(!m||m[2]==='.'||m[2]==='..')return false;
+ return !m[3]||m[3].slice(0,-1).split('/').every(seg=>seg!=='.'&&seg!=='..');
+}
 const plain=(value,max,label)=>{
  if(typeof value!=='string')throw Error(label+' is required.');
  const s=value.trim();
- if(!s||s.length>max||/[\x00-\x1f\x7f]/.test(s))throw Error(label+' must be 1–'+max+' characters on one line.');
+ if(!s||s.length>max||LINE_CONTROL.test(s))throw Error(label+' must be 1–'+max+' characters on one line.');
  return s;
 };
 const date=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
@@ -21,7 +30,7 @@ export function makeSubmission(input){
  const body=typeof input.body==='string'?input.body.trim():'';
  if(!body)throw Error('Write the skill instructions.');
  const permissions=typeof input.permissions==='string'?input.permissions.split(/\r?\n/).map(x=>x.trim()).filter(Boolean):[];
- if(permissions.length>20||permissions.some(x=>x.length>150||/[\x00-\x1f\x7f]/.test(x)))throw Error('Use up to 20 capability declarations, 150 characters each.');
+ if(permissions.length>20||permissions.some(x=>x.length>150||LINE_CONTROL.test(x)))throw Error('Use up to 20 capability declarations, 150 characters each.');
  const markdown='---\nname: '+name+'\ndescription: '+description+'\n---\n\n'+body+'\n';
  const lint=lintSkill(markdown,name);
  if(lint.errors.length)throw Error(lint.errors.join(' '));
@@ -31,7 +40,7 @@ export function makeSubmission(input){
 export function makeEvaluation(packet, input){
  if(!packet||!packet.benchmark||!packet.skill)throw Error('Missing evaluation packet.');
  const b=packet.benchmark,s=packet.skill;
- if(!sha.test(b.benchmarkKey)||!s.sourceKey||!Array.isArray(b.cases)||b.cases.length<3||b.slug!==s.slug)throw Error('Invalid evaluation packet.');
+ if(!sha.test(b.benchmarkKey)||!validSourceKey(s.sourceKey)||typeof s.slug!=='string'||!slug.test(s.slug)||typeof b.id!=='string'||b.id.length>64||!slug.test(b.id)||!Number.isSafeInteger(b.version)||b.version<=0||!Array.isArray(b.cases)||b.cases.length<3||b.cases.length>100||b.slug!==s.slug||new Set(b.cases.map(c=>typeof c?.id==='string'&&slug.test(c.id)?c.id:null)).size!==b.cases.length||b.cases.some(c=>typeof c?.id!=='string'||!slug.test(c.id)))throw Error('Invalid evaluation packet.');
  const id=cleanSlug(input.id,'Run ID');
  if(!date(input.date))throw Error('Enter a valid date.');
  const reviewer=plain(input.reviewer,100,'Reviewer');

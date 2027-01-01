@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { lintSkill } from '../website/skill-lint.js';
-import {categories} from '../website/workbench-core.js';
+import {categories,LINE_CONTROL} from '../website/workbench-core.js';
 export {categories};
 
 export const BASE = '/skills/';
@@ -14,7 +14,7 @@ const revisionPattern = /^[a-f0-9]{40}$/;
 const repoPattern = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]+$/;
 const pathPattern = /^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/;
 const exactKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
-const clean = (v, max) => typeof v === 'string' && v.trim() === v && v.length > 0 && v.length <= max && !/[\x00-\x1f\x7f]/.test(v);
+const clean = (v, max) => typeof v === 'string' && v.trim() === v && v.length > 0 && v.length <= max && !LINE_CONTROL.test(v);
 export function escapeHtml(v) {
   return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
