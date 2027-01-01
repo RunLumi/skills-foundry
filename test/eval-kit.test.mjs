@@ -82,3 +82,13 @@ test('eval-cli rejects non-canonical repeats and dangling workspace symlinks',t=
   assert.equal(existsSync(missingTarget),false);
  }
 });
+test('eval-kit rejects Unicode line separators in single-line metadata and invalid benchmark headers',()=>{
+ assert.throws(()=>createPlan(e,{...b,id:'Bad_ID'},'bad-bench-id',1));
+ assert.throws(()=>createPlan(e,{...b,version:0},'bad-bench-ver',1));
+ assert.throws(()=>createPlan(e,{...b,cases:b.cases.slice(0,2)},'too-few-cases',1));
+ const {responses,packet,grades}=fixtures();
+ assert.throws(()=>finalizeRun(p,e,b,{...d,operator:'Alice\u2028Bob'},responses,packet,grades));
+ assert.throws(()=>finalizeRun(p,e,b,{...d,model:'model\u2029v1'},responses,packet,grades));
+ const badGrader={...grades,grader:'Grader\u2028One'};
+ assert.throws(()=>finalizeRun(p,e,b,d,responses,packet,badGrader));
+});

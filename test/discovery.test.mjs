@@ -25,6 +25,10 @@ test('evidence filters never confuse review with measured evaluation',()=>{
 test('editorial aliases are bounded and can never add phantom catalog entries',()=>{
  assert.throws(()=>validateDiscovery({ghost:{aliases:[],example:'Example'}},entries));
  assert.throws(()=>validateDiscovery({[entries[0].slug]:{aliases:['A','a'],example:'Example'}},entries));
+ assert.throws(()=>validateDiscovery({[entries[0].slug]:{aliases:['api\u2028diff'],example:'Example'}},entries));
+ assert.throws(()=>validateDiscovery({[entries[0].slug]:{aliases:['ok'],example:'Line1\u2029Line2'}},entries));
+ assert.throws(()=>validateDiscovery({[entries[0].slug]:['a','b']},entries));
+ assert.throws(()=>validateDiscovery({[entries[0].slug]:{aliases:['ok'],extra:'x'}},entries));
 });
 test('manifests distinguish exact hosted artifacts and external references',()=>{
  const e=entries[0],entry={...e,discovery:discovery[e.slug],evidence:evidenceFor(e,benchmarks,data)};
