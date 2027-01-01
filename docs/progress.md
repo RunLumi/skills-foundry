@@ -2,6 +2,12 @@
 
 Last checked 2026-12-14 from GitHub. Update only from observed evidence.
 
+## 2027-01-01 local review on 0283915
+
+The 100-entry Markdown limit could hide every changed alias and root path after a large file list. A regression fixture failed before the change and passed after reserving space for each affected category. To roll back, restore the previous section allocation in `renderDiffMarkdown`. Inventory, JSON and exit codes are unchanged.
+
+On Windows with Node 24.24.0, `node scripts/check-agent-instructions.mjs` passed with the Windows symlink checkout warning. In an isolated worktree, `node scripts/validate.mjs` and `node scripts/build.mjs` passed. `node --test` passed 66 tests with 8 skips. The starter shell step also ran under Git Bash with unchanged, truncated drift and unavailable inputs. Alias truncation used synthetic data. The maintainer should verify native aliases on Linux CI before release. Remote CI and independent adoption remain unverified.
+
 | Item | Verified state / next action |
 |---|---|
 | Default branch | v0.8 + strategy merged, main CI passed: [49b0f1ec](https://github.com/RunLumi/skills-foundry/commit/49b0f1ec3d9dac671b9069bda14f25e975018ed7), [49141491703](https://github.com/RunLumi/skills-foundry/actions/runs/49141491703). |

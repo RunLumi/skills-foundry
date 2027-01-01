@@ -189,9 +189,13 @@ export function renderDiffMarkdown(result,{maxEntries=100}={}){
  if(!result.matches){
   lines.push('Review changed instructions and supporting files using the normal source diff. Intentional changes are not necessarily defects.','');
   let remaining=maxEntries,shown=0;
-  for(const [title,items] of sections){
-   if(!items.length||remaining===0)continue;
-   const selected=items.slice(0,remaining).map(cleanLine);remaining-=selected.length;shown+=selected.length;
+  const populated=sections.filter(([,items])=>items.length);
+  for(const [index,[title,items]] of populated.entries()){
+   if(!remaining)break;
+   // Reserve a path for each later category, retaining priority for tiny limits.
+   const later=populated.length-index-1;
+   const selected=items.slice(0,Math.max(1,remaining-later)).map(cleanLine);
+   remaining-=selected.length;shown+=selected.length;
    lines.push('### '+title,'',fence+'text',...selected,fence,'');
   }
   if(shown<total)lines.push('Report limited to '+shown+' of '+total+' inventory changes. Run the same comparison with --json for the complete result.','');
