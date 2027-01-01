@@ -46,6 +46,24 @@ test('bounded output, stable ordering and explicit empty or unavailable outcomes
  assert.throws(()=>renderDiffMarkdown(diff,{maxEntries:1001}));
  assert.equal(JSON.parse(w.run('--json').stdout).added.length,105);
 });
+test('large file changes leave room for alias and root paths within the report limit',t=>{
+ const w=fixture(t);
+ w.write(w.candidate,'skills/sample/SKILL.md','new');
+ const diff=diffProjects(w.base,w.candidate);
+ // Exercise the renderer on hosts without symlink privileges.
+ diff.added.push(...Array.from({length:105},(_,i)=>({path:'skills/sample/ref'+i+'.md'})));
+ diff.removedAliases.push({path:'.claude/skills/old',target:'../../.agents/skills/old'});
+ const report=renderDiffMarkdown(diff);
+ assert.match(report,/Report limited to 100 of 108 inventory changes/);
+ assert.ok(report.includes('+ skills/sample/ref96.md'));
+ assert.ok(!report.includes('+ skills/sample/ref97.md'));
+ assert.ok(report.includes('- .claude/skills/old -> ../../.agents/skills/old'));
+ assert.ok(report.includes('\n+ skills\n'));
+ const tiny=renderDiffMarkdown(diff,{maxEntries:1});
+ assert.ok(tiny.includes('+ skills/sample/SKILL.md'));
+ assert.match(tiny,/Report limited to 1 of 108/);
+ assert.equal(tiny.split('### ').length,2);
+});
 test('filename text remains in a fenced block, not executable Markdown or workflow commands',{skip:process.platform==='win32'},t=>{
  const w=fixture(t);
  for(const d of [w.base,w.candidate])w.write(d,'skills/sample/SKILL.md','same');

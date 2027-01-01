@@ -16,7 +16,7 @@ This is an incremental-value hypothesis: test whether this focused report makes 
 node tools/skillguard.mjs diff --against ../trusted-base --project ../candidate
 ```
 
-Use `--markdown` for a bounded, human-readable review report (also used by the GitHub Actions starter). It separates SKILL.md entrypoints, other inventoried files, canonical aliases and roots; names are printed in fenced literal blocks, never raw instruction contents. The default cap is 100 change entries with explicit truncation; counts are complete and `--json` provides the full result. These two output modes are mutually exclusive.
+Use `--markdown` for a bounded, human-readable review report (also used by the GitHub Actions starter). It separates SKILL.md entrypoints, other inventoried files, canonical aliases and roots. Names appear in fenced literal blocks without instruction contents. The default report shows up to 100 changes and reserves at least one path for each affected category. Counts include omitted paths. When the report indicates truncation, run the comparison again with `--json` in place of `--markdown` for the full result.
 
 Use `--json` for structured output (schemaVersion 1, physical skill counts, alias counts, added/removed roots, file identities and alias changes). The command writes no files and ignores both checkouts' lockfiles. Exit 0 = no inventoried drift; 1 = drift (including intended changes); 2 = error, unsupported layout or no SKILL.md in either inventory. Adding the first skill or removing the last one is reported as drift. No skill or companion file is executed. Review source before accepting changes.
 
