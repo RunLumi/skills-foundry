@@ -28,6 +28,10 @@ test('deterministic ZIP, standard CRC32 and safe paths',()=>{
  assert.equal(localFiles(archive).get(files[0].path).toString(),'hello');
  for(const path of ['../escape','/absolute','a/../b','a\\b','a//b'])assert.throws(()=>zipTextFiles([{path,content:'x'}]));
  assert.throws(()=>zipTextFiles([...files,...files]));
+ assert.throws(()=>zipTextFiles([{path:'skills/example/SKILL.md',content:'a'},{path:'skills/example/skill.md',content:'b'}]),/duplicate/i);
+ const megabyte=Buffer.alloc(1024*1024,0x61);
+ const nearLimit=Array.from({length:32},(_,i)=>({path:'f'+String(i).padStart(2,'0')+'.txt',content:megabyte}));
+ assert.throws(()=>zipTextFiles(nearLimit),/Archive limits exceeded/);
 });
 test('collection archive preserves exact source, manifest and license, never includes external instructions',()=>{
  const entries=loadRegistry(),{benchmarks,data}=loadEvidence(entries);

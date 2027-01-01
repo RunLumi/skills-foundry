@@ -15,10 +15,11 @@ export function zipTextFiles(files){
  if(!Array.isArray(files)||!files.length||files.length>500)throw Error('Invalid archive size');
  const names=new Set(),locals=[],directory=[];let offset=0;
  for(const {path,content} of files){
-  if(!safePath(path)||names.has(path))throw Error('Unsafe or duplicate archive path');
-  names.add(path);
+  const folded=typeof path==='string'?path.toLowerCase():'';
+  if(!safePath(path)||names.has(folded))throw Error('Unsafe or duplicate archive path');
+  names.add(folded);
   const name=Buffer.from(path,'ascii'),data=Buffer.isBuffer(content)?content:Buffer.from(content,'utf8');
-  if(name.length>240||data.length>1024*1024||offset+data.length>32*1024*1024)throw Error('Archive limits exceeded');
+  if(name.length>240||data.length>1024*1024||offset+30+name.length+data.length>32*1024*1024)throw Error('Archive limits exceeded');
   const crc=crc32(data);
   const local=Buffer.alloc(30);local.writeUInt32LE(0x04034b50,0);local.writeUInt16LE(20,4);local.writeUInt16LE(0x21,12);
   local.writeUInt32LE(crc,14);local.writeUInt32LE(data.length,18);local.writeUInt32LE(data.length,22);local.writeUInt16LE(name.length,26);

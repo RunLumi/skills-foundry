@@ -17,13 +17,15 @@ try{
  if(command==='list'&&a===undefined){
   for(const s of benchmarks)console.log(s.id+' — '+s.cases.length+' public cases');
  }else if(command==='prepare'&&a&&b&&c&&!rest.length){
+  if(!/^[1-9]\d*$/.test(c))throw Error('Repeats must be a positive integer');
   const suite=benchmarks.find(s=>s.id===a);if(!suite)throw Error('Unknown benchmark: '+a);
   const entry=entries.find(s=>s.slug===suite.slug);
   if([...data.runs,...data.reviews].some(r=>r.id===b))throw Error('Run ID already published');
   const dir=dirFor(b),plan=createPlan(entry,suite,b,Number(c));
   const skill=bytes(join('skills',entry.slug,'SKILL.md'),65536);
   if(hash(skill)!==plan.sourceKey)throw Error('Skill changed during preparation');
-  if(!existsSync(home))mkdirSync(home,{mode:0o700});directory(home);mkdirSync(dir,{mode:0o700});
+  let hasHome=true;try{lstatSync(home);}catch(e){if(e.code==='ENOENT')hasHome=false;else throw e;}
+  if(!hasHome)mkdirSync(home,{mode:0o700});directory(home);mkdirSync(dir,{mode:0o700});
   writeFileSync(join(dir,'SKILL.md'),skill,{flag:'wx',mode:0o600});
   json(join(dir,'plan.private.json'),plan);
   json(join(dir,'details.json'),{schemaVersion:1,date:'',operator:'',model:'',configuration:'',protocol:'',limitations:''});
