@@ -1,11 +1,12 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-const plain=(v,max)=>typeof v==='string'&&v.length>0&&v.length<=max&&v.trim()===v&&!/[\x00-\x1f\x7f]/.test(v);
+import {LINE_CONTROL} from '../website/workbench-core.js';
+const plain=(v,max)=>typeof v==='string'&&v.length>0&&v.length<=max&&v.trim()===v&&!LINE_CONTROL.test(v);
 export function validateDiscovery(data,entries){
  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Discovery metadata must be an object');
  const slugs=new Set(entries.map(e=>e.slug));
  for(const [slug,d] of Object.entries(data)){
-  if(!slugs.has(slug)||!d||Object.keys(d).length!==2||!Array.isArray(d.aliases)||d.aliases.length>12||d.aliases.some(a=>!plain(a,80))||new Set(d.aliases.map(a=>a.toLowerCase())).size!==d.aliases.length||!plain(d.example,300))throw Error('Invalid discovery metadata: '+slug);
+  if(!slugs.has(slug)||!d||typeof d!=='object'||Array.isArray(d)||Object.keys(d).length!==2||!Object.hasOwn(d,'aliases')||!Object.hasOwn(d,'example')||!Array.isArray(d.aliases)||d.aliases.length>12||d.aliases.some(a=>!plain(a,80))||new Set(d.aliases.map(a=>a.toLowerCase())).size!==d.aliases.length||!plain(d.example,300))throw Error('Invalid discovery metadata: '+slug);
  }
  return data;
 }

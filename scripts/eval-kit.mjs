@@ -1,11 +1,12 @@
 // Offline preparation and evidence assembly. Never calls or executes a model.
 import {createHash,randomInt} from 'node:crypto';
 import {benchmarkKey,validateEvidence} from './evidence.mjs';
+import {LINE_CONTROL} from '../website/workbench-core.js';
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const sha=/^sha256:[a-f0-9]{64}$/;
 const check=(ok,message)=>{if(!ok)throw Error(message);};
 const line=(v,max,label)=>{
- check(typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=max&&!/[\x00-\x1f\x7f]/.test(v),'Invalid '+label);
+ check(typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=max&&!LINE_CONTROL.test(v),'Invalid '+label);
  return v;
 };
 export const fingerprint=value=>'sha256:'+createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -13,7 +14,7 @@ export function validRunId(id){return typeof id==='string'&&id.length<=64&&slug.
 export function createPlan(entry,b,id,repeats,coin=()=>randomInt(2)){
  check(validRunId(id),'Run ID must be lowercase kebab-case, max 64 characters');
  check(entry?.source?.type==='hosted'&&sha.test(entry.sourceKey),'Offline kit supports hosted skills only');
- check(b?.slug===entry.slug&&Array.isArray(b.cases),'Skill/benchmark mismatch');
+ check(b?.slug===entry.slug&&typeof b.id==='string'&&b.id.length<=64&&slug.test(b.id)&&Number.isSafeInteger(b.version)&&b.version>0&&Array.isArray(b.cases)&&b.cases.length>=3&&b.cases.length<=100,'Skill/benchmark mismatch');
  check(Number.isSafeInteger(repeats)&&repeats>=1&&repeats<=10&&b.cases.length*repeats<=100,'Use 1–10 repeats and at most 100 pairs');
  const pairs=[];
  for(let repeat=1;repeat<=repeats;repeat++)for(const c of b.cases){
