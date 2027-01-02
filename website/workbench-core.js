@@ -3,7 +3,8 @@ import {lintSkill} from './skill-lint.js';
 export const categories=['engineering','growth','research','productivity','design'];
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const sha=/^sha256:[a-f0-9]{64}$/;
-export const LINE_CONTROL=/[\x00-\x1f\x7f\u2028\u2029]/;
+// Matches UNSAFE_CONTROL in tools/skillguard.mjs and website/skill-lint.js (ZWNJ/ZWJ remain allowed).
+export const LINE_CONTROL=/[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/;
 const githubSource=/^https:\/\/github\.com\/([A-Za-z0-9][A-Za-z0-9-]{0,38})\/([A-Za-z0-9_.-]+)\/blob\/[a-f0-9]{40}\/((?:[A-Za-z0-9_.-]+\/)*)SKILL\.md$/;
 export function validSourceKey(value){
  if(typeof value!=='string')return false;

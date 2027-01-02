@@ -34,10 +34,13 @@ test('manual recorder produces schema-valid paired record tied to exact source a
 test('manual recorder rejects missing outcomes, duplicates, missing confirmation and invalid dates',()=>{
  for(const bad of [{confirmed:false},{date:'2026-02-30'},{trials:evaluation.trials.slice(1)},{trials:evaluation.trials.map((x,i)=>i?x:{...x,withSkill:''})},{trials:evaluation.trials.map(x=>({...x,caseId:b.cases[0].id}))},{reviewer:''}])assert.throws(()=>makeEvaluation(packet,{...evaluation,...bad}));
 });
-test('studio, registry and manual recorder reject Unicode line separators and malformed evaluation packets',()=>{
- for(const bad of [{name:'Example\u2028Review'},{author:'Author\u2029Name'},{permissions:'Read\u2028files'}])assert.throws(()=>makeSubmission({...input,...bad}));
+test('studio, registry and manual recorder reject Unicode line separators, C1, bidi controls and malformed evaluation packets',()=>{
+ for(const bad of [{name:'Example\u2028Review'},{author:'Author\u2029Name'},{permissions:'Read\u2028files'},{name:'Bad\x9bName'},{author:'Bad\u202eAuthor'},{permissions:'Read\u2066files'},{name:'Bad\u061cName'},{author:'Bad\u200fAuthor'}])assert.throws(()=>makeSubmission({...input,...bad}));
+ assert.doesNotThrow(()=>makeSubmission({...input,name:'Valid\u200cJoin\u200dName'}));
  const {entry}=makeSubmission(input);
- for(const bad of [{name:'Bad\u2028Name'},{author:'Bad\u2029Author'},{license:'MIT\u2028'},{permissions:['Read\u2029files']}])assert.throws(()=>validateRegistry([{...entry,...bad}]));
+ for(const bad of [{name:'Bad\u2028Name'},{author:'Bad\u2029Author'},{license:'MIT\u2028'},{permissions:['Read\u2029files']},{name:'Bad\x9bName'},{author:'Bad\u202eAuthor'},{permissions:['Read\u200efiles']}])assert.throws(()=>validateRegistry([{...entry,...bad}]));
+ assert.throws(()=>makeEvaluation(packet,{...evaluation,reviewer:'Bad\u202eReviewer'}));
+ assert.throws(()=>makeEvaluation(packet,{...evaluation,model:'Model\x9bv1'}));
  const sha40='a'.repeat(40);
  const badPackets=[
   {...packet,skill:{...packet.skill,sourceKey:'not-a-source-key'}},
