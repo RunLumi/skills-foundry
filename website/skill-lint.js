@@ -20,7 +20,7 @@ export function lintSkill(text, expectedName) {
   if(!description||description.length>500||description.trim()!==description||/[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/.test(description))errors.push('Description must be plain text, 1–500 characters.');
   // This intentionally supports a smaller format than full YAML.
   if(description&&(/[:][ \t]/.test(description)||description.endsWith(':')||/[ \t]#/.test(description)||/^[!&*{}\[\],>|%@\x60"'#?]/.test(description)||/^[-:](?:[ \t]|$)/.test(description)))errors.push('Use a simple unquoted description without YAML syntax.');
-  if(description&&/^(?:y|n|yes|no|on|off|true|false|null|~|[-+]?(?:\d[\d.eE+_-]*|\.\d[\d.eE+_-]*|\.(?:inf|nan))|0[xXoObB][0-9a-fA-F_]+|\d{4}-\d{2}-\d{2})$/i.test(description))errors.push('Description must not be an ambiguous YAML scalar.');
+  if(description&&/^(?:y|n|yes|no|on|off|true|false|null|~|[-+]?(?:\d[\d.eE+_-]*|\.\d[\d.eE+_-]*|\.(?:inf|nan)|0[xob][0-9a-f_]+)|\d{4}-\d{2}-\d{2})$/i.test(description))errors.push('Description must not be an ambiguous YAML scalar.');
   if(!match[2].trim())errors.push('Instructions cannot be empty.');
   return {errors,name,description,normalized};
 }
