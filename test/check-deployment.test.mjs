@@ -152,3 +152,26 @@ test('checkDeployment does not retry expected 404 probe',async()=>{
  await checkDeployment(BASE,{expectedRevision:REV,fetcher:trackingFetcher,retries:3,retryDelayMs:0});
  assert.equal(missingHits,1);
 });
+
+test('checkDeployment retries stale revision and artifact hash during edge propagation',async()=>{
+ const baseFetcher=makeFetcher();
+ let guardManifestHits=0,guardBytesHits=0;
+ const staleOnceFetcher=async(url,init)=>{
+  const path=new URL(url).pathname;
+  if(path==='/skills/guard/manifest.json'&&guardManifestHits++<2){
+   return new Response(JSON.stringify({schemaVersion:1,name:'Lumi SkillGuard',revision:'b'.repeat(40),artifact:BASE+'guard/skillguard.mjs.txt',sha256:'0'.repeat(64)}),{status:200,headers:{...securityHeaders,'content-type':'application/json'}});
+  }
+  if(path==='/skills/guard/skillguard.mjs.txt'&&guardBytesHits++<1){
+   return new Response('// stale cached cli\n',{status:200,headers:{...securityHeaders,'content-type':'text/plain; charset=utf-8'}});
+  }
+  return baseFetcher(url,init);
+ };
+ const result=await checkDeployment(BASE,{expectedRevision:REV,fetcher:staleOnceFetcher,retries:2,retryDelayMs:0});
+ assert.equal(result.checks,16);
+ assert.equal(guardManifestHits,3);
+ assert.equal(guardBytesHits,2);
+ // Persistent revision mismatch still fails with AssertionError once retries are exhausted.
+ guardManifestHits=0;guardBytesHits=0;
+ await assert.rejects(()=>checkDeployment(BASE,{expectedRevision:REV,fetcher:staleOnceFetcher,retries:1,retryDelayMs:0}),/SkillGuard revision mismatch/);
+ assert.equal(guardManifestHits,2);
+});

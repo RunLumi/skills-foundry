@@ -8,20 +8,37 @@ export async function checkDeployment(base=canonical,{expectedRevision,fetcher=f
  if(!Number.isInteger(retries)||retries<0||retries>5)throw Error('retries must be an integer between 0 and 5');
  if(!Number.isInteger(retryDelayMs)||retryDelayMs<0||retryDelayMs>30000)throw Error('retryDelayMs must be an integer between 0 and 30000');
  const checks=[];
- async function request(path,status=200,type){
+ function retryable(actual,expected,message){
+  return {retryable:true,cause:new assert.AssertionError({message,actual,expected,operator:'strictEqual'})};
+ }
+ async function request(path,status=200,type,validate){
   const url=new URL(path,root);
   assert.equal(url.origin,root.origin,'Unexpected origin');
-  let res;
   for(let attempt=0;attempt<=retries;attempt++){
-   res=await fetcher(url,{redirect:'manual',signal:AbortSignal.timeout(15000)});
-   if(res.status===status||status!==200||attempt===retries||![404,502,503,504].includes(res.status))break;
-   await res.arrayBuffer().catch(()=>{});
-   if(retryDelayMs>0)await new Promise(r=>setTimeout(r,retryDelayMs*(attempt+1)));
+   const res=await fetcher(url,{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(15000)});
+   if(status===200&&res.status!==status&&attempt<retries&&[404,502,503,504].includes(res.status)){
+    await res.arrayBuffer().catch(()=>{});
+    if(retryDelayMs>0)await new Promise(r=>setTimeout(r,retryDelayMs*(attempt+1)));
+    continue;
+   }
+   assert.equal(res.status,status,path+' status');
+   if(type)assert.match(res.headers.get('content-type')??'',type,path+' content type');
+   if(!validate){checks.push(path||'/skills/');return res;}
+   try{
+    const value=await validate(res);
+    checks.push(path||'/skills/');
+    return value;
+   }catch(err){
+    if(err?.retryable){
+     if(attempt<retries){
+      if(retryDelayMs>0)await new Promise(r=>setTimeout(r,retryDelayMs*(attempt+1)));
+      continue;
+     }
+     throw err.cause;
+    }
+    throw err;
+   }
   }
-  assert.equal(res.status,status,path+' status');
-  if(type)assert.match(res.headers.get('content-type')??'',type,path+' content type');
-  checks.push(path||'/skills/');
-  return res;
  }
  const exact=await fetcher(new URL('/skills',root),{redirect:'manual',signal:AbortSignal.timeout(15000)});
  if(exact.status!==200){assert.ok([301,302,307,308].includes(exact.status),'Exact path must redirect or resolve');const location=exact.headers.get('location');assert.ok(location);assert.equal(new URL(location,root).href,root.href);}
@@ -49,13 +66,19 @@ export async function checkDeployment(base=canonical,{expectedRevision,fetcher=f
  const guardPage=await (await request('guard/',200,/text\/html/)).text();
  assert.ok(guardPage.includes('rel="canonical" href="'+canonical+'guard/"'),'guard canonical');
  assert.ok(sitemap.includes('<loc>'+canonical+'guard/</loc>'),'guard sitemap entry');
- const guardManifest=await (await request('guard/manifest.json',200,/application\/json/)).json();
- assert.equal(guardManifest.schemaVersion,1,'guard manifest schemaVersion');
- assert.equal(guardManifest.artifact,canonical+'guard/skillguard.mjs.txt','guard artifact url');
- assert.match(guardManifest.sha256,/^[a-f0-9]{64}$/,'guard manifest sha256');
- if(expectedRevision)assert.equal(guardManifest.revision,expectedRevision,'SkillGuard revision mismatch');
- const guardBytes=Buffer.from(await (await request('guard/skillguard.mjs.txt',200,/text\/plain/)).arrayBuffer());
- assert.equal(createHash('sha256').update(guardBytes).digest('hex'),guardManifest.sha256,'SkillGuard artifact hash mismatch');
+ const guardManifest=await request('guard/manifest.json',200,/application\/json/,async res=>{
+  const m=await res.json();
+  assert.equal(m.schemaVersion,1,'guard manifest schemaVersion');
+  assert.equal(m.artifact,canonical+'guard/skillguard.mjs.txt','guard artifact url');
+  assert.match(m.sha256,/^[a-f0-9]{64}$/,'guard manifest sha256');
+  if(expectedRevision&&m.revision!==expectedRevision)throw retryable(m.revision,expectedRevision,'SkillGuard revision mismatch');
+  return m;
+ });
+ await request('guard/skillguard.mjs.txt',200,/text\/plain/,async res=>{
+  const guardBytes=Buffer.from(await res.arrayBuffer());
+  const actual=createHash('sha256').update(guardBytes).digest('hex');
+  if(actual!==guardManifest.sha256)throw retryable(actual,guardManifest.sha256,'SkillGuard artifact hash mismatch');
+ });
  await request('definitely-not-a-real-lumi-skill-404/',404);
  for(const e of catalog.skills){
   assert.match(e.slug,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -65,25 +88,34 @@ export async function checkDeployment(base=canonical,{expectedRevision,fetcher=f
   assert.ok(content.includes('rel="canonical" href="'+canonical+page+'"'));
  assert.ok(content.includes('property="og:image" content="'+ogUrl+'"'),page+' og:image tag');
   assert.ok(sitemap.includes('<loc>'+canonical+page+'</loc>'));
-  const m=await (await request(page+'manifest.json',200,/application\/json/)).json();
-  assert.equal(m.slug,e.slug);assert.equal(m.source.key,e.sourceKey);
-  if(expectedRevision)assert.equal(m.catalogRevision,expectedRevision,'Deployment revision mismatch');
+  const m=await request(page+'manifest.json',200,/application\/json/,async res=>{
+   const parsed=await res.json();
+   assert.equal(parsed.slug,e.slug);assert.equal(parsed.source.key,e.sourceKey);
+   if(expectedRevision&&parsed.catalogRevision!==expectedRevision)throw retryable(parsed.catalogRevision,expectedRevision,'Deployment revision mismatch');
+   return parsed;
+  });
   if(e.source.type==='hosted'){
    const path='download/'+e.slug+'/SKILL.txt';
    assert.equal(m.artifact.url,canonical+path);
-   const bytes=Buffer.from(await (await request(path,200,/text\/plain/)).arrayBuffer());
-   assert.equal('sha256:'+createHash('sha256').update(bytes).digest('hex'),e.sourceKey);
+   await request(path,200,/text\/plain/,async res=>{
+    const bytes=Buffer.from(await res.arrayBuffer());
+    const actual='sha256:'+createHash('sha256').update(bytes).digest('hex');
+    if(actual!==e.sourceKey)throw retryable(actual,e.sourceKey,path+' hash mismatch');
+   });
   }else assert.equal(m.artifact,null);
  }
  const collections=Array.isArray(catalog.collections)?catalog.collections:[];
  for(const c of collections){
   assert.match(c.slug,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   const colPath='collections/'+c.slug+'/';
-  const cm=await (await request(colPath+'manifest.json',200,/application\/json/)).json();
-  assert.equal(cm.schemaVersion,1,'collection manifest schemaVersion');
-  assert.equal(cm.collection,c.slug,'collection manifest slug');
-  assert.equal(cm.catalogUrl,canonical+colPath,'collection catalogUrl');
-  if(expectedRevision)assert.equal(cm.catalogRevision,expectedRevision,'Collection revision mismatch');
+  const cm=await request(colPath+'manifest.json',200,/application\/json/,async res=>{
+   const parsed=await res.json();
+   assert.equal(parsed.schemaVersion,1,'collection manifest schemaVersion');
+   assert.equal(parsed.collection,c.slug,'collection manifest slug');
+   assert.equal(parsed.catalogUrl,canonical+colPath,'collection catalogUrl');
+   if(expectedRevision&&parsed.catalogRevision!==expectedRevision)throw retryable(parsed.catalogRevision,expectedRevision,'Collection revision mismatch');
+   return parsed;
+  });
   if(Array.isArray(cm.skills)&&cm.skills.some(s=>s.includedPath)){
    const zipBytes=Buffer.from(await (await request(colPath+'skills.zip',200,/application\/zip/)).arrayBuffer());
    assert.ok(zipBytes.length>=22&&zipBytes.readUInt32LE(0)===0x04034b50,colPath+'skills.zip invalid ZIP header');
@@ -96,5 +128,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const expectedRevision=process.argv[3]??process.env.EXPECTED_REVISION;
  if(expectedRevision&&!/^[a-f0-9]{40}$/.test(expectedRevision))throw Error('Expected a full commit SHA');
  if(!expectedRevision&&new URL(base).protocol==='https:')throw Error('Provide the expected deployed commit SHA for a production check');
- console.log(JSON.stringify(await checkDeployment(base,{expectedRevision,retries:new URL(base).protocol==='https:'?3:0}),null,2));
+ console.log(JSON.stringify(await checkDeployment(base,{expectedRevision,retries:new URL(base).protocol==='https:'?5:0}),null,2));
 }
