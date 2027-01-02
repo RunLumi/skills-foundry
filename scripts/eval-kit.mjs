@@ -2,6 +2,8 @@
 import {createHash,randomInt} from 'node:crypto';
 import {benchmarkKey,validateEvidence} from './evidence.mjs';
 import {LINE_CONTROL} from '../website/workbench-core.js';
+// Multi-line transcripts keep \t, \n, \r, ZWNJ/ZWJ, and RTL marks, but block C0/C1, Unicode line breaks, and bidi overrides/isolates.
+const RESPONSE_CONTROL=/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/;
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const sha=/^sha256:[a-f0-9]{64}$/;
 const check=(ok,message)=>{if(!ok)throw Error(message);};
@@ -57,7 +59,7 @@ export function validateResponses(p,data){
  check(Array.isArray(data.responses)&&data.responses.length===ids.size,'Record one output per session');
  for(const r of data.responses){
   check(r&&ids.has(r.id)&&!map.has(r.id),'Unknown or duplicate response ID');
-  check(typeof r.text==='string'&&r.text.trim().length>0&&Buffer.byteLength(r.text,'utf8')<=16384&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(r.text),'Missing, oversized or invalid output: '+r.id);
+  check(typeof r.text==='string'&&r.text.trim().length>0&&Buffer.byteLength(r.text,'utf8')<=16384&&!RESPONSE_CONTROL.test(r.text),'Missing, oversized or invalid output: '+r.id);
   map.set(r.id,r.text);
  }
  return map;

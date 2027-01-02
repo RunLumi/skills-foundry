@@ -92,3 +92,12 @@ test('eval-kit rejects Unicode line separators in single-line metadata and inval
  const badGrader={...grades,grader:'Grader\u2028One'};
  assert.throws(()=>finalizeRun(p,e,b,d,responses,packet,badGrader));
 });
+test('eval-kit rejects C1, Unicode line breaks and bidi override/isolate controls in transcripts while allowing multiline and RTL marks',()=>{
+ const base=responseTemplate(p);base.sanitized=true;
+ base.responses=base.responses.map(r=>({...r,text:'Line 1\tindented\r\nLine 2 \u200c\u200d\u061c\u200e\u200f'}));
+ assert.equal(blindPacket(p,b,base).pairs.length,6);
+ for(const bad of ['\x00','\x7f','\x85','\x9b','\u2028','\u2029','\u202a','\u202e','\u2066','\u2069']){
+  const tainted={...base,responses:base.responses.map((r,i)=>i?r:{...r,text:'ok'+bad+'end'})};
+  assert.throws(()=>blindPacket(p,b,tainted),/invalid output/,JSON.stringify(bad));
+ }
+});
